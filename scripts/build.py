@@ -168,7 +168,7 @@ def build(checkout):
         (
             "<h1>Téléchargements / Downloads</h1>"
             "<p>"
-            f'<a href="{REPOSITORY}/releases/latest">GitHub Releases · Windows / Linux</a>'
+            f'<a href="{REPOSITORY}/releases">GitHub Releases · Windows / Linux / macOS / Companion</a>'
             "</p>"
             "<p>"
             '<a lang="fr" href="/guide/fr/web-docker.html">Installer avec Docker</a> · '
