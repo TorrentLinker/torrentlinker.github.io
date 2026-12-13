@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser companion · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="browser-companion">Browser companion</h1>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/fr/companion.html">Français</a></p>
+<p>The optional TorrentLinker companion connects a signed-in c411 browser tab to
+TorrentLinker. It supports Chrome, Brave and Edge. Firefox is not supported.
+Manage the connection in <strong>Settings → Companion</strong> on desktop and WebUI. View the
+account statistics in <strong>Zen → Profile</strong>.</p>
+<h2 id="what-it-can-do">What it can do</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sync account statistics</td>
+<td>Updates account identity, Zen balance, Class, level, transfer totals, total seed time, validated upload count and active seed count every two minutes.</td>
+</tr>
+<tr>
+<td>Fill earlier Zen history</td>
+<td>Every six hours, reads about three months of your c411 Zen ledger (the date and amount of each entry, never its reason) so the Profile's Zen curve covers days before TorrentLinker started recording. Days recorded from the API are never replaced.</td>
+</tr>
+<tr>
+<td>Read XXX search results</td>
+<td>With <strong>Show XXX content</strong> on, Search reads the XXX category through your c411 session. Update the extension for this. The first read can take about 30 seconds.</td>
+</tr>
+<tr>
+<td>Read c411 requests, and propose one release</td>
+<td>Reads the open <a href="/guide/en/upload.html#answer-a-c411-request">c411 requests</a> through your session, read-only, for <strong>Upload → c411 requests</strong>. It sends one proposal to a request only when you confirm it in TorrentLinker, for a torrent you published on c411.</td>
+</tr>
+<tr>
+<td>Fetch <code>.torrent</code> files through your browser session</td>
+<td>Optional, off by default. Uses the signed-in c411 account when TorrentLinker needs torrent metadata, including Library checks, queue sends and Plan sends.</td>
+</tr>
+</tbody>
+</table>
+<p>The companion supplements the API profile; it does not replace API values or your
+planning settings. You still configure your c411 API key in TorrentLinker for
+search and API access. The key needs <code>profile:read</code> so TorrentLinker can identify
+the account to connect.</p>
+<p>The browser fetches <code>.torrent</code> metadata, not the media itself. TorrentLinker still
+sends work to your configured torrent client, which downloads or verifies the
+files. The companion does not directly manage torrent clients or publish uploads. Its only write to a c411 request is the one proposal you confirm.</p>
+<h2 id="install-and-connect">Install and connect</h2>
+<ol>
+<li>Open <strong>Settings → Connections → Companion</strong>. When the card shows a <strong>Managed
+folder</strong>, use that folder in step 2: TorrentLinker keeps it current and the
+extension updates itself (see <a href="#automatic-updates">Automatic updates</a>).
+Otherwise choose <strong>Save extension…</strong> on desktop or <strong>Download extension</strong> in the
+WebUI, then extract the ZIP to a folder you will keep. For a local desktop installation, you can also use
+<code>TorrentLinker-companion.zip</code> from the release downloads.</li>
+<li>Open <code>chrome://extensions</code>, <code>brave://extensions</code> or <code>edge://extensions</code> in the
+browser you will use. Enable <strong>Developer mode</strong>, choose <strong>Load unpacked</strong>, and
+select the extracted <code>torrentlinker-companion</code> folder containing <code>manifest.json</code>.</li>
+<li>Sign in to c411 in that browser with the same account as the API key configured
+in TorrentLinker. Keep a c411 tab open.</li>
+<li>Return to <strong>Settings → Companion</strong> and click <strong>Connect companion</strong>. TorrentLinker
+opens a connection page and passes the connection details to the installed
+extension. There is no code to copy. On desktop, this opens your default browser;
+install the extension and sign in to c411 in that browser profile.</li>
+<li>Check the connection status in Settings and the statistics in <strong>Zen → Profile</strong>.
+Clicking the extension icon opens its connection and sync status page. That page
+can be closed; the signed-in c411 tab must stay open.</li>
+</ol>
+<p>If <strong>Connect companion</strong> is disabled, check the API key and refresh the API profile
+in <strong>Zen → Profile</strong>. A successful API account lookup is required before connecting.
+If you installed the extension after opening the connection page, return to
+TorrentLinker and click <strong>Connect companion</strong> again.</p>
+<h3 id="remote-webui-and-docker">Remote WebUI and Docker</h3>
+<p>Use HTTPS and download the extension from <strong>Settings → Companion on that server</strong>.
+That ZIP is configured for the server's address and reverse-proxy path. The ZIP
+from a release supports the local desktop receiver and a localhost WebUI; it is
+not configured for your remote server. Install the server's ZIP in the browser on
+your computer, not inside the Docker container. The browser must be able to reach
+both c411 and the WebUI.</p>
+<p>Over plain HTTP the browser does not let a remote page talk to the extension, so
+an address like <code>http://100.x.y.z:8787</code> cannot connect. On Tailscale, run
+<code>tailscale serve --bg 8787</code> on the server and open the <code>https://….ts.net</code>
+address it prints, then download the extension again from there.</p>
+<p>When a reverse proxy signs users in for the WebUI, the extension sends no cookies
+and cannot pass that sign-in. Route its five paths around it, as described in
+<a href="/guide/en/web-docker.html#sign-in-through-a-reverse-proxy">Sign in through a reverse proxy</a>.</p>
+<h2 id="enable-session-downloads">Enable session downloads</h2>
+<p>After connecting, enable <strong>Download .torrent files with my c411 session</strong> in
+<strong>Settings → Companion</strong>. This setting is off by default and survives restarts
+while the connection remains valid.</p>
+<p>For <code>.torrent</code> files not already cached, TorrentLinker now asks the browser to
+fetch them using the c411 session instead of the API key. Queue and Plan sends can
+request up to 100 files ahead, with four concurrent browser requests by default.
+TorrentLinker adds no download quota of its own, but c411's permissions and rate
+limits still apply. This is not a guarantee of unlimited downloads or throughput.</p>
+<ul>
+<li>A session refusal, such as HTTP 401 or 403, stops the send. Check the signed-in
+account and reconnect. TorrentLinker does not fall back to the API key.</li>
+<li>HTTP 429 makes TorrentLinker respect c411's requested wait. The status in Settings
+shows the remaining delay; reconnecting does not clear that delay.</li>
+<li>A missing torrent or an individual timeout is reported for that item. A closed,
+signed-out or unresponsive browser tab can prevent the batch from completing.</li>
+</ul>
+<p>Turn the setting off to use the API key for subsequent uncached <code>.torrent</code>
+requests. Disconnecting the companion also turns the setting off.</p>
+<h2 id="data-exchanged-and-stored">Data exchanged and stored</h2>
+<p>Profile synchronization sends account statistics only, without torrent titles,
+info hashes or file lists. Session downloads exchange the requested info hashes
+and return <code>.torrent</code> files to TorrentLinker. Those files contain torrent metadata,
+including file names and tracker URLs. TorrentLinker checks the account, metadata
+size and expected info hash before accepting a file.</p>
+<p>Browser login cookies and the c411 API key are not exported by the extension.
+The extension stores its connection token locally; TorrentLinker stores a hash of
+that token and cached profile data. Session-download requests temporarily hold
+metadata in memory, but accepted <code>.torrent</code> files can also be saved in
+TorrentLinker's normal metadata cache and passed to the torrent client. They are
+not guaranteed to remain only in memory.</p>
+<h2 id="pause-disconnect-and-update">Pause, disconnect and update</h2>
+<ul>
+<li><strong>Pause automatic sync</strong> in the extension pauses profile updates and polling for
+session-download requests. Resume it before using session downloads again.</li>
+<li><strong>Disconnect &amp; clear</strong> in TorrentLinker revokes the connection, clears the saved
+companion statistics and disables session downloads. It does not remove cached
+torrent metadata or stop torrents already running in the client.</li>
+<li>Changing the Indexer address or API key clears the connection and cached account
+data. Connect again for the new account.</li>
+<li>Without a managed folder, update by downloading a fresh ZIP from the same
+TorrentLinker installation, replacing the files in your extracted extension
+folder, then clicking <strong>Reload</strong> on the browser's Extensions page. Reconnect if
+asked. A remote WebUI needs its own ZIP again, rather than the generic release ZIP.</li>
+</ul>
+<h3 id="automatic-updates">Automatic updates</h3>
+<p>TorrentLinker can keep the extension in one <strong>managed folder</strong>. Load the extension
+unpacked from that folder once; after that, whenever TorrentLinker brings a newer
+companion, it rewrites the folder and the extension reloads itself on its next
+sync (within two minutes), once per version. Your pairings survive the reload.
+An extension loaded from another folder is never reloaded.</p>
+<ul>
+<li>
+<p><strong>Desktop</strong>: the folder is in the application data folder; the Companion card
+shows its path.</p>
+</li>
+<li>
+<p><strong>Docker or Web server</strong>: mount a host folder into the container and point
+<code>TL_COMPANION_DIR</code> at it. The server must also know its public HTTPS address,
+set with <code>TL_PUBLIC_URL</code> (otherwise it waits until you open Settings over HTTPS).
+<code>TL_COMPANION_HOST_DIR</code> only changes the path the card shows, so it names the
+host folder you load in the browser rather than the container path:</p>
+<pre><code class="language-yaml">services:
+  torrentlinker:
+    environment:
+      TL_COMPANION_DIR: /companion
+      TL_PUBLIC_URL: https://torrentlinker.example.org
+      TL_COMPANION_HOST_DIR: /home/me/torrentlinker-companion
+    volumes:
+      - /home/me/torrentlinker-companion:/companion
+</code></pre>
+<p>The browser that loads the folder must run on the machine that has this folder,
+usually the Docker host. The folder must be writable by the container's user
+(UID 1000 by default).</p>
+</li>
+</ul>
+<p>The Companion card's line &quot;Companion in the browser: version … · last contact …&quot;
+shows which version reached TorrentLinker last; <strong>Refresh</strong> updates it.</p>
+<p>The connection normally survives application and browser restarts. If the browser
+is closed, c411 is signed out or the account differs, the last profile statistics
+stay visible with their sync time. After five minutes they are marked as waiting
+for a browser update. Profile sync resumes when the matching signed-in tab is
+available and the extension is not paused. A refused download session may still
+require reconnecting before another send.</p>
+</main></body></html>

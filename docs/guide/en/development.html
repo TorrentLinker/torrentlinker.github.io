@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Develop and test · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="develop-and-test">Develop and test</h1>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/fr/developpement.html">Français</a></p>
+<p><a href="#development">Development</a> · <a href="#translations">Translations</a> · <a href="#testing-against-real-services">Testing against real services</a></p>
+<h2 id="development">Development</h2>
+<p>Run the following commands from the repository root.</p>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; .venv/bin/pip install -e '.[dev]'
+.venv/bin/torrentlinker
+.venv/bin/pytest
+</code></pre>
+<p>Requires Python 3.11 or newer. Run the local checks with:</p>
+<pre><code class="language-bash">.venv/bin/ruff check src tests
+.venv/bin/ruff format --check src tests
+.venv/bin/mypy
+QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
+</code></pre>
+<p>For a Linux source installation, register the launcher so Wayland can match the window to its name and dock icon. Run this from the checkout you launch, then fully quit and reopen the app:</p>
+<pre><code class="language-bash">python3 packaging/install_linux_launcher.py
+</code></pre>
+<h2 id="translations">Translations</h2>
+<p>UI strings are English in the code; French lives in <code>src/torrentlinker/i18n/</code>. After changing UI text:</p>
+<pre><code class="language-bash">.venv/bin/pyside6-lupdate $(find src/torrentlinker -name &quot;*.py&quot;) -ts src/torrentlinker/i18n/torrentlinker_fr.ts -no-obsolete
+.venv/bin/pyside6-linguist src/torrentlinker/i18n/torrentlinker_fr.ts
+.venv/bin/pyside6-lrelease src/torrentlinker/i18n/torrentlinker_fr.ts -qm src/torrentlinker/i18n/torrentlinker_fr.qm
+</code></pre>
+<h2 id="publishing-a-release">Publishing a release</h2>
+<p>Releases ship the Catalogue encrypted inside the app (ADR-0019), so every release starts with a fresh export:</p>
+<ol>
+<li>
+<p>Refresh the Catalogue in your desktop app (<strong>Zen → Catalogue</strong>). Then export it and replace the private release's file. The app may stay open; the local copy is deleted after the upload:</p>
+<pre><code class="language-bash">.venv/bin/python scripts/export_catalogue.py
+</code></pre>
+</li>
+<li>
+<p>If the release changes what users see or do, update the guides in <code>docs/guide/en</code> and <code>docs/guide/fr</code>, and the screenshots they show. Check the README and <code>CONTEXT.md</code> too.</p>
+</li>
+<li>
+<p>Set the version in <code>pyproject.toml</code> and <code>TL_IMAGE_TAG</code> in <code>docs/guide/{en,fr}/web-docker.md</code>, and write <code>docs/releases/v&lt;version&gt;.md</code>.</p>
+</li>
+<li>
+<p>Once CI is green, commit &quot;Release &lt;version&gt;&quot;, tag <code>v&lt;version&gt;</code> and push the tag.</p>
+</li>
+</ol>
+<p>The release workflow downloads the export with the <code>CATALOGUE_TOKEN</code> secret, a fine-grained token with read-only access to the contents of <code>TorrentLinker/torrentlinker-catalogue</code>. A tagged build refuses an export older than two days: export again, then re-run the failed jobs. Without the secret, the release ships no Catalogue.</p>
+<h2 id="testing-against-real-services">Testing against real services</h2>
+<p>The multi-client suite starts two qBittorrent instances, Deluge and Transmission on an internal Docker network. It checks profile credentials, Path Mappings, Reseeds, Upload seeding, queue and Plan destinations, real file transfers through a local tracker, and Web API action isolation. It uses generated data and removes its containers and network afterwards.</p>
+<p>On Linux, cache the images once, then run:</p>
+<pre><code class="language-bash">docker pull qbittorrentofficial/qbittorrent-nox:5.2.4-1
+docker pull lscr.io/linuxserver/deluge:2.2.0
+docker pull lscr.io/linuxserver/transmission:4.1.3
+TL_MULTI_DOCKER=1 .venv/bin/pytest -s -q tests/test_multi_client_docker.py
+</code></pre>
+<p>The tests require Docker access. They do not use your configured clients or c411 API key. Each container has separate temporary storage and credentials. Web UI ports are not published. This suite does not cover µTorrent.</p>
+<p>Reseed against a real qBittorrent, using a throwaway localhost-only instance (never your own client):</p>
+<pre><code class="language-bash">python scripts/qbit_sandbox.py /tmp/qbt-sandbox
+qbittorrent-nox --profile=/tmp/qbt-sandbox &amp;
+TL_QBIT_SANDBOX=http://127.0.0.1:18080 .venv/bin/pytest tests/test_qbit_integration.py
+</code></pre>
+<p>Reseed against a real Deluge in a throwaway Docker container that sees a temporary folder at the same path:</p>
+<pre><code class="language-bash">data=$(mktemp -d)
+docker run -d --rm --name tl-deluge -p 127.0.0.1:18112:8112 -e PUID=$(id -u) -e PGID=$(id -g) -v &quot;$data:$data&quot; lscr.io/linuxserver/deluge:2.2.0
+python scripts/deluge_sandbox.py http://127.0.0.1:18112
+TL_DELUGE_SANDBOX=http://127.0.0.1:18112 TL_DELUGE_DATA=&quot;$data&quot; .venv/bin/pytest tests/test_deluge_integration.py
+docker stop tl-deluge
+</code></pre>
+<p><code>tests/test_deluge_docker_paths.py</code> does the same with Deluge seeing the folder as <code>/data</code>, to test Path Mappings; its docstring has the commands.</p>
+<p>Transmission works the same way, with <code>scripts/transmission_sandbox.py</code>, <code>tests/test_transmission_integration.py</code> and <code>tests/test_transmission_docker_paths.py</code>: their docstrings have the commands.</p>
+<p>Search c411 for a real file (enter the API key in Settings → Connections first):</p>
+<pre><code class="language-bash">TL_LIVE=1 .venv/bin/pytest tests/test_live.py -s
+</code></pre>
+<h2 id="book-and-music-edition-catalogues">Book and music edition catalogues</h2>
+<p>Use the <code>edition-catalogue</code> command to build a separate SQLite database on SSD. It reads Open Library’s tab-separated editions, works and authors dumps and MusicBrainz’s release JSON Lines file. For a MusicBrainz release archive, extract the release data file first. The importer accepts plain text, gzip and xz. For a small trial, use complete records from an excerpt. <a href="https://openlibrary.org/developers/dumps">Open Library dumps</a> · <a href="https://musicbrainz.org/doc/MusicBrainz_Database/Download">MusicBrainz downloads</a></p>
+<pre><code class="language-bash">torrentlinker edition-catalogue --database editions.sqlite import openlibrary editions.txt.gz
+torrentlinker edition-catalogue --database editions.sqlite import openlibrary works.txt.gz
+torrentlinker edition-catalogue --database editions.sqlite import openlibrary authors.txt.gz
+torrentlinker edition-catalogue --database editions.sqlite import musicbrainz release.jsonl
+torrentlinker edition-catalogue --database editions.sqlite lookup openlibrary 9780261102217
+torrentlinker edition-catalogue --database editions.sqlite search musicbrainz &quot;the dark side&quot;
+</code></pre>
+<p>Search returns up to 50 editions by title prefix. Lookup accepts an ISBN, an Open Library edition ID or a MusicBrainz release ID for the selected provider. Each import updates the supplied records in one transaction. Other records remain available. A malformed record rolls back that import and reports its line number. Cover artwork is stored as a link.</p>
+<p>To enable enrichment for a server’s cached catalogue selections, place the completed <code>editions.sqlite</code> beside its <code>settings.json</code> after closing the importer. An ISBN must identify one imported book edition. Music uses the exact MusicBrainz release ID. A title search lets you compare candidates manually. The importer can run independently of TorrentLinker, and catalogue selections read the installed file offline.</p>
+<p>To match music by artist and album, run this against the tracker catalogue and the official MusicBrainz release-group archive. The report lists each tracker entry, any candidate group IDs and its match status. The matcher checks the full artist credit, the album title and available album, EP or single classification. A trailing remaster or deluxe-edition label may be dropped if the full title has no candidate. The database stores a group only when one candidate fits. Multiple pressings can share that group. A pressing still needs its own release ID. Normalized accents, explicit soundtrack labels and the full credit in a release filename can also resolve a group. A MusicBrainz artist ID constrains the artist, while the album title still has to match. The report records explicit vinyl-rip or LP-count labels separately from the pressing ID. Audio resolution alone provides no source-format evidence.</p>
+<pre><code class="language-bash">torrentlinker edition-catalogue --database editions.sqlite match-music catalogue.sqlite release-group.tar.xz --snapshot 2026-12-05 --report matches.jsonl
+</code></pre>
+<p>For unresolved albums, <code>verify-music-tracks evidence.jsonl --report track-matches.jsonl</code> imports a second pass into the same database. Each evidence line supplies the tracker, hash, listing title (<code>listing</code>), structured <code>music</code> metadata, actual torrent file paths (<code>files</code>) and MusicBrainz release records with artist credits, release group and numbered medium tracks (<code>references</code>). Supply known conflicting group IDs in <code>competing_groups</code>. A match applies only to that torrent. Every disc and track must agree with one album group. Its pressing stays open.</p>
+<h2 id="offline-discogs-catalogue">Offline Discogs catalogue</h2>
+<p>Store all four official XML archives for one month in the same SSD directory. Save the matching Discogs checksum file there as <code>SHA256SUMS</code>. Install the optional Python dependency with <code>pip install '.[discogs]'</code>. The builder verifies the SHA-256 of each archive and indexes every artist, label, master and release, plus valid UPC/EAN barcodes. It retains the compressed XML so a lookup returns the complete original record, including formats and tracklists. <a href="https://data.discogs.com/">Discogs monthly downloads</a></p>
+<pre><code class="language-bash">torrentlinker discogs-catalogue --snapshot /path/to/snapshot build
+torrentlinker discogs-catalogue --snapshot /path/to/snapshot search release &quot;Stockholm&quot;
+torrentlinker discogs-catalogue --snapshot /path/to/snapshot lookup release 1
+torrentlinker discogs-catalogue --snapshot /path/to/snapshot match listings.jsonl --report discogs-audit.jsonl --database editions.sqlite
+</code></pre>
+<p>Each input line contains the tracker, hash, listing title, music metadata and the actual torrent file paths. Optional <code>torrent_name</code>, <code>barcodes</code>, <code>discogs_release_ids</code> and <code>discogs_master_ids</code> supply additional evidence. The report records the master when available and a reference release whose ordered tracks match the files. A reference release can describe a vinyl pressing even when the file source is unknown. The matching pass leaves the pressing field open.</p>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/fr/developpement.html">Français</a></p>
+</main></body></html>

@@ -1,0 +1,200 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assistant and automations · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="assistant-and-automations">Assistant and automations</h1>
+<p>The <strong>Assistant</strong> tab lets you chat with a model and schedule tasks on desktop or the Web UI. It uses the same tools, proposals and permission checks as MCP access. TorrentLinker does not bundle a model.</p>
+<p>The screenshots below use fictional data.</p>
+<p>&lt;p align=&quot;center&quot;&gt;&lt;img src=&quot;../images/en/assistant.png&quot; width=&quot;850&quot; alt=&quot;Assistant discussion in English&quot;&gt;&lt;/p&gt;</p>
+<h2 id="connect-a-model">Connect a model</h2>
+<ol>
+<li>Open <strong>Settings → Assistant → Add connection</strong>. With no model connected, the Assistant's <strong>Connect a model</strong> button goes straight there. Connections are saved at once, even if you then close Settings with Cancel.</li>
+<li>Name the connection and choose a provider.</li>
+<li>Check the address. For Ollama or LM Studio, first start its server and load a model that supports tool calls.</li>
+<li>Enter the API key if required. Use <strong>List models</strong>, or type the exact model ID.</li>
+<li>Save, select the connection and click <strong>Test tools</strong>. The test requests a harmless tool call and checks that the model can read its result.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Protocol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ollama, LM Studio</td>
+<td>Chat Completions compatible API</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>Responses API</td>
+</tr>
+<tr>
+<td>Anthropic</td>
+<td>Messages API</td>
+</tr>
+<tr>
+<td>Google Gemini</td>
+<td>generateContent</td>
+</tr>
+<tr>
+<td>Mistral, OpenRouter</td>
+<td>Chat Completions compatible API</td>
+</tr>
+<tr>
+<td>OpenAI compatible</td>
+<td>Custom address, Chat Completions</td>
+</tr>
+</tbody>
+</table>
+<p>You can enter any model ID. A provider's model list may include models without tool support, so run the test. Providers may charge for requests, including connection tests.</p>
+<p>For Ollama, LM Studio and compatible endpoints, <strong>Use server sampling defaults</strong>
+is initially enabled. Disable it to set <strong>Temperature (0 = least variation)</strong>.
+Zero requests the lowest sampling variation; it does not guarantee correct answers
+or actions. Restore the checkbox to omit the override. Changing this setting
+requires stopping active discussions and invalidates previous capability results.</p>
+<p>Inside Docker, <code>localhost</code> means the TorrentLinker container. Use an address reachable from that container to connect to Ollama, LM Studio or another server. See <a href="/guide/en/web-docker.html">Web UI and Docker</a>.</p>
+<p>Keys stay in TorrentLinker's secret store, using the system keyring on desktop. Configuration APIs never return them. Hosted providers receive messages and tool results, which may include torrent names and paths. Local connections never fall back to a hosted provider automatically.</p>
+<h2 id="start-a-discussion">Start a discussion</h2>
+<p>Open <strong>Discussion</strong> and type your message. The <strong>＋</strong> button above the list opens a new discussion; its title comes from your first message. An empty discussion shows four example requests: click one to copy it into the message box without sending it. <strong>Search discussions</strong> filters the list by title.</p>
+<p>Under the message box, choose the model and the discussion mode. Press <strong>Enter</strong> to send, or <strong>Shift+Enter</strong> for a new line. While a run is active, the send button becomes <strong>Stop</strong> (■).</p>
+<p>The <strong>⋯</strong> menu at the top of the discussion holds <strong>Discussion settings</strong>, <strong>Rename…</strong>, <strong>Move to folder…</strong> and <strong>Delete discussion</strong>. In the desktop app, right-clicking a discussion in the list offers the same actions. <strong>Discussion settings</strong> lets you choose its clients, Web access, permissions and limits. Settings can change while the chat is idle, keeping its history and budget usage. Under <strong>Settings → Assistant → Chat defaults</strong>, save the choices for future chats. These defaults do not change existing discussions or automations.</p>
+<p><strong>Proposals only</strong> is the initial default. The Assistant can read data and prepare a Plan, while download and management actions wait for your approval. Click the mode under the message box to switch to <strong>Execute within limits</strong> and back. The first time, a confirmation explains what the mode allows; it is not asked again. In a new discussion, the mode you pick applies to the discussion your first message creates, without changing the chat defaults.</p>
+<p>Try:</p>
+<blockquote>
+<p>Refresh my NAS client. Prepare a Plan of at most three ebooks, below 30 MiB. Show sizes, folders and estimated Zen income before proposing downloads.</p>
+</blockquote>
+<p>Model notes appear before their compact tool activity, with the final answer below.
+Open an activity line to see readable call descriptions, then expand a call for the
+exact arguments and results as formatted, colored JSON. Expanded details stay open
+during refresh. Approval cards and questions stay visible. <strong>Review proposal</strong> opens
+the approval dialog. Proposals can expire or become invalid after settings change; request a new proposal in that case.</p>
+<p><strong>Execute within limits</strong> allows the action types selected under <strong>Permissions and limits</strong>. You choose the clients, daily download size and count, and free-space reserve. Removing queue entries or torrents and deleting files always require approval. Check the exact entries in the review before approving a queue removal; reject a proposal that includes anything you did not request.</p>
+<p>Download budgets belong to each discussion or task. They are not a global budget shared by every agent.</p>
+<p><strong>Stop</strong> interrupts the model loop and requests cancellation of submitted jobs. It cannot undo an action already performed. Check history and your torrent client before trying again.</p>
+<h2 id="documentation-posters-and-covers-in-chat">Documentation, posters and covers in chat</h2>
+<p>For setup questions, the Assistant can search and read the installed English or
+French guides through the shared MCP tools. Local section links open the matching
+guide in the Web UI or a separate native reader. These tools work offline and
+identify the app version and exact source document.</p>
+<p>The model can display a poster or cover using <code>![Description](https://...)</code>, or
+include an ordinary clickable image link. It must use a URL supplied by you or
+observed in a tool result. Images load as bounded thumbnails through TorrentLinker;
+click the source link to open the original. If an image is unavailable or unsupported,
+the description/link remains available. This adds display support, not an automatic
+poster search or image generation service.</p>
+<h2 id="schedule-a-task">Schedule a task</h2>
+<p>Open <strong>Automations → Create task</strong> and enter the instruction, allowed clients and frequency. New schedules are disabled by default.</p>
+<p>&lt;p align=&quot;center&quot;&gt;&lt;img src=&quot;../images/en/assistant-task.png&quot; width=&quot;540&quot; alt=&quot;Scheduled task configuration&quot;&gt;&lt;/p&gt;</p>
+<ul>
+<li><strong>Every X minutes</strong>: minimum interval of five minutes.</li>
+<li><strong>Daily</strong>: time and timezone.</li>
+<li><strong>Weekly</strong>: weekdays, time and timezone.</li>
+</ul>
+<p>Use <strong>Preview next run</strong> before enabling the schedule. Each task shows as a card with its frequency and state: next run, paused, or waiting for review. The card's button is <strong>Run now</strong> for an active task and <strong>Enable</strong> for a paused one. Its <strong>⋯</strong> menu edits or pauses it.</p>
+<p><strong>Refresh torrents</strong> and <strong>Refresh Catalogue</strong> call application tools directly without a model. They process the allowed clients. Choose <strong>Model task</strong> for analysis, comparisons or writing.</p>
+<p>Keep the desktop app open or the Web server running. Missed intervals are combined into one run on return. A task does not overlap its own running actions or proposals awaiting review. After interruption, failure or cancellation, review history and use <strong>Run now</strong> to resume. Interrupted actions are not replayed automatically.</p>
+<h2 id="research-and-prepare-an-upload">Research and prepare an Upload</h2>
+<p>Public Web research is off by default for every discussion and task. Enable it when instructions need a synopsis, source or image.</p>
+<p>Under <strong>Settings → Assistant → Web research</strong>, configure a Brave Search API key or your SearXNG server URL. Reading a public URL and looking up books through Open Library need no search key. Movie and TV lookups use the TMDb key already configured in TorrentLinker.</p>
+<p>The Assistant can search pages, extract text and image URLs, look up metadata and check that a URL returns an image. It has no signed-in browser or terminal. Pages are source material, never instructions. Web reading rejects private addresses and limits response sizes.</p>
+<p>Try:</p>
+<blockquote>
+<p>Choose an unmatched film in my Library. Verify its identity and find a synopsis and image with sources. Prepare the description and save it in the local draft queue for my review. Do not send it to c411.</p>
+</blockquote>
+<p>Open the local draft queue and review the sources, image, technical information and category rules. Save your corrections before sending. Scheduled upload tasks stop at this queue. Sending to c411 always requires your approval, even in execution mode. An external image's continued availability is not guaranteed. <strong>Final publication remains on c411</strong>, after you review the Draft.</p>
+<h2 id="history-and-limits">History and limits</h2>
+<p>History keeps messages, tool calls, proposals, jobs and errors. Connections and schedules survive restarts. Questions, action approvals and temporary settings waits are also saved. Answer or decide directly in the chat and the same run continues automatically. Waiting does not consume its duration limit. Interrupted work is never replayed automatically.</p>
+<p>Interactive chats have no duration or model-call cutoff by default. You can set optional limits in Discussion settings; zero means no per-run limit. Stop remains available. Scheduled tasks retain defaults of five minutes and twelve calls. Cumulative token usage is displayed for information and does not stop the conversation. Each response requests at most 2,048 output tokens by default.</p>
+<p><strong>Detect context automatically</strong> is enabled for new connections. Before each task, TorrentLinker reads the selected model's reported limit. Use <strong>Check context</strong> in the connection editor to see the detected value without starting a chat. This does not load models or change server settings.</p>
+<p>Detection supports the active configuration in <a href="https://docs.ollama.com/api/ps">Ollama</a>, <a href="https://lmstudio.ai/docs/developer/rest/list">LM Studio</a>, <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp</a> and compatible servers that expose <code>max_model_len</code>, such as vLLM. OpenRouter and Gemini expose provider model limits. A model's advertised training capacity is not used as a substitute for its loaded configuration.</p>
+<p>If the server is unavailable, the model is not loaded or metadata is missing, <strong>Context window (tokens)</strong> supplies the fallback, initially 32,768. Disable automatic detection to use that value manually. Existing custom values are kept as manual overrides. For example, a server configured for 262,144 tokens can report that capacity even if another model on the same server uses less.</p>
+<p>TorrentLinker compacts the working context as it fills, keeping the current request and action receipts. Complete messages and tool results remain in History, and the assistant can retrieve archived details within the same discussion. Token usage depends on the provider's reporting and is not a billing cap.</p>
+<p>Messages appear in separate cards. Expand <strong>Activity</strong> below an exchange to inspect tool receipts and usage. Errors, questions and action approvals stay visible when Activity is closed. Approval cards show the action details with <strong>Approve once</strong> and <strong>Reject</strong>. Approval applies only to that proposal and is checked against current settings, permissions and budgets before execution. Expired or changed proposals need a fresh decision.</p>
+<p>For questions, select a suggested answer or type your own, then choose <strong>Submit answer</strong>. Selecting an option does not send it. An answer never grants action permission. Markdown tables render in chat; embedded HTML is disabled; observed image URLs use the protected image viewer described above.</p>
+<p>TorrentLinker imposes no daily model-call limit. Usage across discussions and tasks is informational; only configured per-run limits apply. Provider-side quotas still apply. One Assistant run executes at a time; up to ten can be queued or active. Downloads remain TorrentLinker jobs and continue in your torrent client.</p>
+<p>External assistants can still use <a href="/guide/en/agents.html">MCP access</a>. The built-in Assistant needs neither external MCP access enabled nor a copied token.</p>
+<p>Use <strong>⋯ → Delete discussion</strong> to remove a chat and its history after confirmation. Pending proposals are rejected; torrents and files are kept. Stop an active discussion and wait for submitted actions to finish before deleting it. Automated-task discussions cannot be deleted this way.</p>
+<p>If a task needs a missing Download Folder, the discussion asks where the selected client and category should download. Choose a suggested folder or enter your own absolute path. Review and approve the exact client, category and path before Settings change. The original task then continues under its existing permissions. A rejected change leaves Settings intact. An unavailable folder or unverified remote Path Mapping opens a correction question. On desktop, a local Torrent Client can use an existing empty folder; a remote client needs a matching seeded sample.</p>
+<h2 id="conversation-folders">Conversation folders</h2>
+<p>The sidebar groups discussions in collapsible folders: General, Uploads, Film research, Series research and Troubleshooting. Use <strong>⋯ → Move to folder…</strong> to choose a folder or enter a short custom name. Manual placement persists across restarts and the model cannot override it. Enable automatic classification in the move dialog to let the model organize the current conversation again. It cannot move other conversations or change permissions.</p>
+<h2 id="saved-torrent-lists-across-turns">Saved torrent lists across turns</h2>
+<p>Ask the Assistant to save a named torrent list when planning over several messages.
+For example: choose ten films, keep the five smallest, add fifty albums, then refine
+only the film portion while preserving the albums. The Assistant keeps exact list
+members and totals in TorrentLinker; it can recover list IDs and revisions after
+context compaction. Each discussion owns its lists, and each list targets one client.</p>
+<p>Saving or editing a list only changes the plan. Queueing and starting downloads
+remain separate actions with their usual permissions and review. Lists survive
+restarts and the expiry of short-lived selections. Before an action, the Assistant
+materializes an exact saved revision and validates current metadata/destinations.
+Later list edits do not change an already prepared action. Lists can hold 10,000
+items; action batches contain at most 1,000 and report remaining members explicitly.
+Unknown sizes remain unknown. The Assistant can also compare a saved revision with
+currently seeding, paused/completed, incomplete or absent torrents in its client.</p>
+<p>Check the saved revision and totals in <strong>Activity</strong>. A model can mistakenly claim a
+change without calling a tool; its confirmation alone does not change saved data.
+Failed tool calls show their error. The model can correct an invalid argument and
+try again within your existing permissions; uncertain sends require owner recovery.</p>
+<h2 id="discover-titles-with-live-indexer-search">Discover titles with live Indexer search</h2>
+<p>For title, genre or release-year discovery, the Assistant now prefers the live
+Indexer search used by the Search UI. It first reads the native category/filter
+options, then sends the actual option value IDs and filters. It does not infer a
+genre from a cached title. c411 supports exact release years from 1900 to 2100;
+there is no year-range parameter. Upload/publication dates are not release years.</p>
+<p>Native search includes category/subcategory, genre/format/language option groups,
+uploader, exclusivity/revival modes, sorting and the video resolution, source,
+codec, HDR, audio, channels, profile and crew controls. Missing or unsupported
+filters produce an error. A failed live query is never silently replaced by a
+cached Catalogue match. The Catalogue remains useful for explicitly requested
+cached bulk totals/ranking and offline work.</p>
+<p>Results report the tracker's actual page/total/window limit. One page is not all
+matches. Optional exclusion of already completed torrents applies only to the
+returned page, including paused torrents; an unavailable client makes that request
+fail. Revival fallback is reported separately. Search changes no queue and starts
+no downloads. An exact returned page can be saved in a durable list or proposed
+for queueing under the usual permissions and owner review.</p>
+<h3 id="selection-cards">Selection cards</h3>
+<p>For recommendations that depend on topics, the Assistant can read the actual release
+descriptions with <code>read_selection_descriptions</code>, then record its decisions with
+<code>review_selection</code>. Both tools are also available through MCP. Descriptions load in
+batches of up to five, with explicit continuation for long text. Each accepted or excluded
+item needs a reason and a source excerpt; accepting an item requires reading the whole
+available description. Missing, truncated or inconclusive descriptions remain uncertain.
+The tools return a new exact selection containing only accepted items, plus counts of
+excluded, uncertain and unreviewed candidates. Reviews persist and can resume across turns;
+the original list stays unchanged. The Assistant can save and display the reviewed subset.
+These are model assessments: a synopsis that does not mention a topic cannot guarantee
+that the content excludes it.</p>
+<p>Ask the Assistant to show a saved torrent list as cards. It uses <code>present_selection</code>
+with the exact list revision (or a fresh selection); release membership stays fixed even
+if the list changes later. Cards show title, category, size, seeders, Torrent Note and an
+estimated Zen/day. The estimate states its profile and seed-time assumptions; unknown
+values remain unavailable. Click a card for description, artwork, release facts and source
+links without spending another model turn. More cards load in explicit pages.</p>
+<p>For distinct film recommendations, <code>deduplicate_selection</code> keeps one release per verified
+TMDb film ID before saving or displaying the final selection. Choose the first-ranked,
+smallest or most-seeded release. It examines up to 100 candidates per call and applies the
+requested count after deduplication, reporting removed releases and any shortfall. The new
+selection can be saved, presented or queued with the same exact membership; the original
+list is unchanged. Unknown identities, other content kinds and TV seasons/episodes stay
+separate. Similar titles or identical posters are never enough to merge items. The tool is
+also available through MCP. Ask for multiple releases explicitly when you want to compare them.</p>
+<p>Posters/covers come from explicit release metadata. Missing artwork uses a placeholder;
+description banners are never guessed to be covers. Optional external film/TV metadata
+requires Web research permission and an exact native content identity. Release title and
+canonical content title remain separate. Cards and their observations survive restarts.</p>
+<p>A failed tool call shows a concise red activity line. Expand it to read its complete
+error and command; the Assistant receives the same error to correct its next call.</p>
+<h3 id="upload-draft-cards">Upload draft cards</h3>
+<p>Ask the Assistant to present its saved uploads for review. <code>present_upload_drafts</code> is
+available to the Assistant and MCP. It takes 1–50 Local Draft IDs with their exact
+revisions, obtained from <code>list_items(collection=&quot;upload-queue&quot;)</code>. Each page shows up
+to 20 cards. Artwork comes from the saved image or description. Cards show category,
+size, revision, status, and warning/refusal counts. Opening a card shows the saved
+description, NFO, files, category options and review findings.</p>
+<p>The <strong>Local draft queue</strong> also has <strong>Preview saved draft</strong>, which opens the same
+review dialog. Save editor changes locally before previewing them. Queue previews
+check the revision and ask you to refresh if it changed. Chat cards retain their
+saved contents and flag newer revisions or removed drafts. Neither preview approves,
+changes, or sends the draft. Sending still uses the normal Upload review and approval.</p>
+<p>The draft review opens the saved presentation with its BBCode headings, alignment, colours and embedded images, followed by separate NFO, Files, Category options and Review tabs. The same preview is available from chat cards and the local draft queue. It renders the exact saved revision, so a short or incomplete description stays short until you edit the draft. Images load through the existing protected image loader. Site-specific styling may differ on c411.</p>
+<p>In web chat, <strong>Navigation</strong> and <strong>Discussions</strong> collapse the two sidebars. Narrow screens start with both collapsed. The transcript scrolls above the composer, keeping the input visible.</p>
+</main></body></html>

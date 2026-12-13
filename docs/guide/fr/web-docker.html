@@ -1,0 +1,196 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interface web et Docker · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Téléchargements</a></nav><main><h1 id="interface-web-et-docker">Interface web et Docker</h1>
+<p>L'image est publiée sur <code>ghcr.io/torrentlinker/torrentlinker</code> pour amd64 et arm64. Choisissez son tag :</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>beta</code></td>
+<td>dernière préversion (recommandé)</td>
+</tr>
+<tr>
+<td><code>latest</code></td>
+<td>dernière version stable</td>
+</tr>
+<tr>
+<td><code>1.0.0-beta.16</code></td>
+<td>une version précise, pour ne pas changer de version sans le décider</td>
+</tr>
+</tbody>
+</table>
+<h2 id="démarrage-sans-les-sources">Démarrage sans les sources</h2>
+<p>Copiez <a href="https://github.com/TorrentLinker/TorrentLinker/blob/main/deploy/compose.example.yaml">deploy/compose.example.yaml</a> dans un dossier vide sous le nom <code>compose.yaml</code>. Placez à côté un fichier <code>web-password.txt</code> (12 caractères au moins, <code>chmod 600</code>), remplacez <code>/srv/media</code> par le dossier de vos téléchargements, puis lancez :</p>
+<pre><code class="language-bash">docker compose pull
+docker compose up -d
+</code></pre>
+<p>Pour mettre à jour, relancez ces deux commandes. Le volume <code>config</code> conserve vos paramètres.</p>
+<h2 id="démarrage-depuis-les-sources">Démarrage depuis les sources</h2>
+<p>Depuis la racine du dépôt, créez le fichier de mot de passe. Choisissez au moins 12 caractères. La commande suivante masque la saisie et crée un fichier privé :</p>
+<pre><code class="language-bash">python3 - &lt;&lt;'PY'
+import getpass, os
+password = getpass.getpass('Mot de passe de l’interface web : ')
+if len(password) &lt; 12:
+    raise SystemExit('Il faut au moins 12 caractères.')
+fd = os.open('deploy/web-password.txt', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+with os.fdopen(fd, 'w') as output:
+    output.write(password)
+PY
+docker compose up -d --build
+</code></pre>
+<p>Sans <code>--build</code>, Compose utilise l'image publiée indiquée par <code>TL_IMAGE_TAG</code> (<code>latest</code> par défaut ; <code>TL_IMAGE_TAG=beta</code> pour la préversion).</p>
+<p>Ouvrez <code>http://localhost:8787</code> et saisissez ce mot de passe. Le serveur est accessible uniquement depuis la machine hôte par défaut. Pour un accès sur le réseau local, définissez <code>TL_BIND_ADDRESS</code> avec l'adresse LAN de l'hôte. Pour l'accès distant, utilisez un reverse proxy HTTPS et <code>TL_SECURE_COOKIE=1</code>, qui peut aussi remplacer ce mot de passe (voir <a href="#connexion-par-un-reverse-proxy">Connexion par un reverse proxy</a>) ; n'exposez pas directement un port HTTP sur Internet.</p>
+<p>Pour que l'extension navigateur se mette à jour seule, montez un dossier de l'hôte et définissez <code>TL_COMPANION_DIR</code>, <code>TL_PUBLIC_URL</code> et éventuellement <code>TL_COMPANION_HOST_DIR</code> : voir <a href="/guide/fr/companion.html#mises-%C3%A0-jour-automatiques">Mises à jour automatiques</a>.</p>
+<h2 id="accès-au-gpu-pour-la-lecture">Accès au GPU pour la lecture</h2>
+<p>Suivez les instructions pour la machine <strong>qui héberge le conteneur</strong>. Le spectateur sur Windows, Mac ou iPhone peut utiliser le lecteur web sans toucher à Docker. Par défaut, le processeur convertit la vidéo. Après avoir donné accès à une carte, le propriétaire peut la cocher dans <strong>Médias → Options → Conversion vidéo</strong>. Les vérifications ci-dessous permettent de savoir si le conteneur la voit.</p>
+<p><strong>Windows avec une carte NVIDIA.</strong> Utilisez Docker Desktop en mode conteneurs Linux avec le moteur WSL 2, un pilote NVIDIA Windows récent et un noyau WSL à jour (<code>wsl --update</code>). Sur l'hôte, <code>nvidia-smi -L</code> affiche les cartes. L'exemple donne au service accès à la carte NVIDIA numéro 0. Adaptez ce numéro à la carte que vous souhaitez utiliser. Fusionnez ces clés avec le service existant en conservant ses variables d'environnement. <a href="https://docs.docker.com/desktop/features/gpu/">Prérequis de Docker Desktop</a> · <a href="https://docs.docker.com/compose/how-tos/gpu-support/">Réservation d'un GPU dans Compose</a></p>
+<pre><code class="language-yaml">services:
+  torrentlinker:
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: [&quot;0&quot;]
+              capabilities: [gpu]
+</code></pre>
+<p>Dans le dossier du fichier Compose, lancez <code>docker compose config --quiet</code>. Quand aucune lecture ni opération sur les fichiers n'est en cours, appliquez la modification avec <code>docker compose up -d --no-deps --no-build --pull never torrentlinker</code>. Vérifiez ensuite avec <code>docker compose exec -T torrentlinker nvidia-smi -L</code>. La carte choisie doit apparaître. Si seul Windows la voit, vérifiez le moteur WSL et le pilote.</p>
+<p><strong>Windows avec une carte AMD Radeon.</strong> Docker Desktop documente sa prise en charge du GPU sous WSL 2 pour les cartes NVIDIA. Avec l'image standard de TorrentLinker, utilisez la conversion sur le processeur ou testez la Radeon depuis <a href="/guide/fr/media.html#carte-graphique-sous-windows-et-macos">l'application Windows native</a>. Ajouter uniquement un chemin Linux comme <code>/dev/dri/renderD128</code> ne configure pas le GPU d'un hôte Windows. <a href="https://docs.docker.com/desktop/features/gpu/">Prise en charge du GPU par Docker Desktop</a></p>
+<p><strong>Mac avec Docker Desktop.</strong> Conservez la conversion sur le processeur dans le conteneur Linux. Docker Desktop sous macOS ne donne pas accès à VideoToolbox dans cette image. Sur Mac Intel ou Apple silicon, suivez le <a href="/guide/fr/media.html#carte-graphique-sous-windows-et-macos">guide de l'application Mac native</a> pour tester l'encodeur matériel. <a href="https://docs.docker.com/desktop/features/gpu/">Prise en charge du GPU par Docker Desktop</a> · <a href="https://developer.apple.com/documentation/videotoolbox">VideoToolbox d'Apple</a></p>
+<p><strong>Linux avec NVIDIA CDI.</strong> Si <code>nvidia-ctk cdi list</code> affiche <code>nvidia.com/gpu=0</code>, vous pouvez sélectionner cette carte avec <code>devices: [&quot;nvidia.com/gpu=0&quot;]</code> directement sous le service. Conservez les capacités du pilote indiquées ci-dessus et omettez la réservation avec cette méthode. Ce réglage a permis de décoder et d'encoder une vidéo sur une RTX 5070 sous Linux. <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html">Guide CDI de NVIDIA</a></p>
+<p><strong>Linux avec une carte AMD Radeon.</strong> Utilisez une image avec FFmpeg, VA-API et le pilote vidéo Mesa pour Radeon. Sur l’hôte, listez <code>/dev/dri/by-path/*-render</code> pour identifier la carte par son adresse PCI. Ajoutez son périphérique de rendu à <code>devices</code> (par exemple <code>/dev/dri/renderD128:/dev/dri/renderD128</code>). Ajoutez le groupe numérique du périphérique à <code>group_add</code>. Le mode utilisateur non-root direct décrit ci-dessous conserve les groupes supplémentaires. Vérifiez que l’utilisateur de l’application peut lire et écrire sur le périphérique, puis cochez la carte dans Médias. Laissez décochées celles réservées à d’autres services. L’encodage vidéo AMD sous Linux reste à vérifier sur une carte physique avec cette version.</p>
+<h2 id="utilisateur-du-conteneur-et-permissions">Utilisateur du conteneur et permissions</h2>
+<p>L'image démarre toujours avec l'UID/GID 1000 par défaut. Les déploiements existants avec <code>cap_drop: [ALL]</code> ne changent pas. <code>TL_UID</code> et <code>TL_GID</code> restent disponibles à la construction.</p>
+<p>La prise en charge de PUID/PGID au démarrage est disponible à partir de <strong>1.0.0-beta.21</strong>. Choisissez cette version ou le tag <code>beta</code> ; l'ancienne image stable <code>latest</code> ne la contient pas. Pour utiliser un compte du NAS, activez explicitement l'initialisation :</p>
+<pre><code class="language-bash">TL_IMAGE_TAG=1.0.0-beta.49 PUID=1001 PGID=100 docker compose \
+  -f compose.yaml -f deploy/compose.identity.yaml up -d --pull always
+</code></pre>
+<p>La surcharge démarre le point d'entrée en root et rétablit <code>CHOWN</code>, <code>DAC_OVERRIDE</code>, <code>SETUID</code> et <code>SETGID</code>, retirées par le fichier Compose de base. Elle corrige les propriétaires uniquement sous <code>/config</code>, puis lance l'application sous <code>PUID:PGID</code>, sans groupes supplémentaires ni capacités effectives. Les deux identifiants doivent être des entiers strictement positifs. Sans ces variables, l'initialisation utilise les identifiants du compte défini à la construction. Définir uniquement <code>PUID</code>/<code>PGID</code> n'active pas l'initialisation.</p>
+<p>Dans un fichier Compose autonome, définissez <code>user: &quot;0:0&quot;</code>, ajoutez <code>PUID</code> et <code>PGID</code> dans <code>environment</code>, puis <code>cap_add: [CHOWN, DAC_OVERRIDE, SETUID, SETGID]</code> en conservant <code>cap_drop: [ALL]</code>. Avec <code>docker run</code>, utilisez <code>--user 0:0 -e PUID=1001 -e PGID=100</code> ; les capacités Docker par défaut suffisent. N'utilisez pas <code>--privileged</code> pour cela.</p>
+<p>Autre possibilité : <code>user: &quot;1001:100&quot;</code> avec un volume de configuration déjà accessible en écriture. Ce mode ne change ni l'identité ni les propriétaires, ignore <code>PUID</code>/<code>PGID</code> et conserve les groupes supplémentaires fournis par <code>group_add</code>. Utilisez-le pour un stockage NFS avec root squash dont les droits doivent être préparés sur le NAS.</p>
+<p>Réservez <code>/config</code> aux données de l'application. La correction ne suit pas les liens symboliques, ne modifie pas les fichiers avec plusieurs liens physiques et ne touche pas aux montages imbriqués, même sur le même système de fichiers. Elle conserve les propriétaires déjà corrects et ne lance pas chmod. Linux peut retirer les bits setuid/setgid lors d’un changement de propriétaire. Montez les médias hors de <code>/config</code>, en lecture seule si possible. Ne modifiez pas l'arborescence de configuration pendant l'initialisation. Un chemin différent fourni par <code>TL_CONFIG_DIR</code> ou <code>--config</code> n'étend pas la liste autorisée ; préparez ses droits vous-même.</p>
+<p>L'image utilise <code>/config/home</code>, <code>/config/cache</code> et <code>/config/tmp</code> pour <code>HOME</code>, <code>XDG_CACHE_HOME</code> et <code>TMPDIR</code>. Elle crée ces dossiers sous l'utilisateur de l'application. Avec <code>TL_CONFIG_DIR</code> ou <code>--config</code>, ces dossiers suivent le chemin de configuration effectif, sans étendre la correction root au-delà de <code>/config</code>. Si une correction échoue, l'initialisation avertit puis abandonne les privilèges. Le démarrage peut ensuite échouer si la configuration ou ces dossiers ne sont pas accessibles en écriture ; l'application ne s'exécute jamais en root comme solution de repli. Des capacités manquantes ou des identifiants invalides arrêtent le démarrage avant toute correction.</p>
+<p>Tini est inclus dans l'image pour transmettre les signaux d'arrêt et récupérer les processus orphelins, y compris avec <code>docker run</code> sans <code>--init</code>. Le réglage Compose existant <code>init: true</code> reste compatible.</p>
+<h2 id="assistant-de-configuration">Assistant de configuration</h2>
+<p><img src="/guide/images/web/setup-fr.png" alt="Assistant de connexion en français" /></p>
+<ol>
+<li>Choisissez qBittorrent, Deluge, Transmission, rTorrent ou µTorrent. Indiquez son adresse, testez la connexion, puis enregistrez-la. Deluge utilise le mot de passe de son interface Web.</li>
+<li>Les dossiers fournis par le client sont proposés. Vous pouvez continuer sans accès aux fichiers pour gérer une seedbox à distance.</li>
+<li>Ajoutez votre clé c411 ou choisissez de la configurer plus tard. La recherche nécessite <code>torznab:read</code> ; le profil Zen nécessite <code>profile:read</code>.</li>
+<li>L'écran final indique les fonctions configurées. Les paramètres restent accessibles à tout moment.</li>
+</ol>
+<p>Le bouton de test ne remplace pas votre configuration enregistrée. Les mots de passe laissés vides conservent la valeur enregistrée. Les clés configurées par fichier secret se modifient dans ce fichier, pas dans l'interface. Le proxy est dans les paramètres avancés ; il peut s'appliquer aux services Internet seuls ou également au client torrent.</p>
+<h2 id="nas-et-dossiers-partagés">NAS et dossiers partagés</h2>
+<p>Montez vos médias en plus du volume de configuration :</p>
+<pre><code class="language-bash">TL_MEDIA_PATH=/srv/media docker compose \
+  -f compose.yaml -f deploy/compose.storage.yaml up -d --build
+</code></pre>
+<p>Le dossier doit déjà exister. TorrentLinker le voit sous <code>/data</code>. Si votre client voit les mêmes fichiers sous <code>/downloads</code>, l'assistant permet de relier <code>/data</code> à <code>/downloads</code>. Utilisez <strong>Detect matching folders</strong> pour obtenir des suggestions, ou sélectionnez les deux chemins et vérifiez la correspondance. Si aucun fichier existant ne la confirme, TorrentLinker crée un fichier temporaire aléatoire de 16 Kio. Le client vérifie ses hashes avec un torrent privé sans tracker, gardé à l'arrêt. Le torrent de test est ensuite retiré sans suppression des données du client, puis TorrentLinker supprime son propre fichier temporaire. Aucun fichier témoin à déposer ni téléchargement n'est nécessaire.</p>
+<p>Cette vérification des dossiers vides nécessite un montage accessible en écriture à TorrentLinker. Le montage d'exemple étant en lecture seule, passez-le en lecture/écriture pour utiliser le test temporaire. Les fichiers déjà présents permettent toujours de vérifier un montage en lecture seule. Le test prouve que le client peut lire le contenu, pas qu'il dispose des droits d'écriture.</p>
+<p>Le montage de l'exemple est en lecture seule : le client torrent, et non TorrentLinker, écrit les nouveaux téléchargements. Une demande explicite de suppression de fichiers agit également dans le client et n'est donc pas bloquée par le montage en lecture seule de TorrentLinker.</p>
+<p>Les dossiers proposés par <strong>Parcourir</strong> appartiennent au serveur. Les chemins sortant des racines déclarées sont refusés. Les analyses web refusent les arbres contenant des liens symboliques ; choisissez directement le dossier réel.</p>
+<h2 id="seedbox-hébergée">Seedbox hébergée</h2>
+<p>Utilisez l'adresse HTTPS et les identifiants fournis par l'hébergeur, en conservant le préfixe de chemin éventuel. <strong>localhost</strong> dans un conteneur désigne ce conteneur, pas votre navigateur ni le serveur de la seedbox.</p>
+<p>Sans montage, vous pouvez gérer les torrents, suivre les estimations Zen et rechercher sur c411. Pour analyser, comparer, préparer un Upload, télécharger avec protection contre les écrasements ou planifier selon l'espace disponible, montez le stockage de la seedbox sur l'hôte, puis utilisez le même exemple Compose. TorrentLinker ne crée pas automatiquement de montage SSHFS/NFS/SMB.</p>
+<p>Une seedbox accessible en SFTP, FTPS ou FTP peut être montée sur l'hôte avec rclone, comme l'explique <a href="/guide/fr/clients.html#fichiers-dune-seedbox-en-sftp-ftps-ou-ftp">Plusieurs clients torrent</a>. Ajoutez <code>--allow-other</code> à la commande <code>rclone mount</code> pour que l'utilisateur du conteneur puisse lire le montage ; sous Linux, cela nécessite <code>user_allow_other</code> dans <code>/etc/fuse.conf</code>. Démarrez le montage avant le conteneur, et liez-le avec une propagation esclave pour que le conteneur retrouve le montage après un redémarrage de rclone :</p>
+<pre><code class="language-yaml">    volumes:
+      - config:/config
+      - type: bind
+        source: /mnt/seedbox
+        target: /data
+        read_only: true
+        bind:
+          propagation: rslave
+</code></pre>
+<p>Un chemin saisi ne rend pas les fichiers accessibles. Si le dossier n'est pas monté, TorrentLinker affiche ce qui manque et refuse l'opération concernée. Il ne prend pas l'espace libre du conteneur pour celui de la seedbox.</p>
+<h3 id="disques-montés-après-le-démarrage-de-docker">Disques montés après le démarrage de Docker</h3>
+<p>Un conteneur ne voit un disque de l'hôte que s'il était monté avant son démarrage. Un disque déclaré avec <code>nofail</code> dans <code>/etc/fstab</code> peut finir de se monter après que Docker a lancé ses conteneurs, par exemple un gros disque dur lent à démarrer. Le conteneur voit alors le dossier vide qui se trouve sous le point de montage. TorrentLinker n'y trouve aucun média, et ce que le client torrent y écrit part sur le disque système.</p>
+<p>Pour vérifier, comparez le disque vu par l'hôte et celui vu par chaque conteneur. Remplacez <code>/library</code> par votre point de montage et <code>qbittorrent</code> par le nom du conteneur de votre client :</p>
+<pre><code class="language-bash">findmnt /library
+</code></pre>
+<pre><code class="language-bash">docker exec torrentlinker df -h /library
+</code></pre>
+<pre><code class="language-bash">docker exec qbittorrent df -h /library
+</code></pre>
+<p>Les trois doivent indiquer le même périphérique, par exemple <code>/dev/sdc1</code>. Si un conteneur affiche le disque système, redémarrez-le. Les téléchargements s'interrompent quelques secondes :</p>
+<pre><code class="language-bash">docker restart qbittorrent torrentlinker
+</code></pre>
+<p>Pour que cela ne se reproduise pas au prochain démarrage, faites attendre vos disques à Docker. Ce fichier nomme les unités de montage systemd de <code>/library</code>, <code>/saves</code> et <code>/storage</code>. Listez les vôtres avec <code>systemctl list-units --type=mount</code>, puis lancez :</p>
+<pre><code class="language-bash">sudo mkdir -p /etc/systemd/system/docker.service.d &amp;&amp; printf '[Unit]\nWants=library.mount saves.mount storage.mount\nAfter=library.mount saves.mount storage.mount\n' | sudo tee /etc/systemd/system/docker.service.d/wait-for-disks.conf &amp;&amp; sudo systemctl daemon-reload
+</code></pre>
+<p><code>systemctl show docker -p After</code> doit maintenant lister les trois unités. Si un disque ne se monte pas du tout, Docker démarre quand même pour que vos autres conteneurs tournent, et le dossier de ce disque est de nouveau vide dans les conteneurs. Si vous préférez que Docker ne démarre pas sans le disque, écrivez <code>RequiresMountsFor=/library /saves /storage</code> à la place des deux lignes. Tous les autres conteneurs restent alors arrêtés jusqu'au retour du disque.</p>
+<h2 id="clients-sur-le-même-hôte">Clients sur le même hôte</h2>
+<p>Deux services Docker sur un même réseau peuvent utiliser un nom de service, par exemple <code>http://qbittorrent:8080</code>. Pour un client exécuté sur l'hôte Docker Desktop, utilisez <code>host.docker.internal</code>. Avec Docker Engine sous Linux, une configuration <code>extra_hosts: [&quot;host.docker.internal:host-gateway&quot;]</code> peut être nécessaire. Le service doit écouter sur une interface accessible et le pare-feu doit autoriser la connexion.</p>
+<h2 id="données-et-tâches">Données et tâches</h2>
+<p>Le volume <code>torrentlinker_config</code> conserve les paramètres, le catalogue, la file, l'historique des tâches et les vérifications. Fermer un onglet ne les arrête pas. <strong>Activité</strong> permet de suivre et d'arrêter les tâches ; l'arrêt intervient au prochain point d'interruption, pas au milieu d'une commande déjà envoyée.</p>
+<p>Après un arrêt brutal du serveur, une tâche inachevée est marquée interrompue. Vérifiez son résultat dans le client torrent avant de la relancer. Les vérifications de Reseed enregistrées reprennent leur suivi. Un envoi incertain reste visible dans la file ; il n'est pas renvoyé automatiquement.</p>
+<p>Répéter la même action pour le même client avec les mêmes paramètres suit la tâche existante tant qu’elle est en attente ou en cours. Des paramètres différents créent des tâches distinctes. Une fois la tâche terminée, vous pouvez relancer la même action. Les confirmations restent nécessaires. Des propositions d’agent distinctes conservent chacune leur approbation et leur budget ; répéter l’approbation d’une même proposition suit sa tâche existante. La mise à jour automatique du Catalogue ne récupère que les nouveautés et reste distincte d’une collecte manuelle de l’historique.</p>
+<p>Les identifiants saisis dans l'interface sont chiffrés dans <code>credentials.enc</code>. La clé de chiffrement <code>credentials.key</code> est dans le même volume : protégez le volume et sauvegardez les deux fichiers ensemble. Le chiffrement ne protège pas contre quelqu'un qui peut lire tout le volume. L'application de bureau continue d'utiliser le trousseau système.</p>
+<p>Sauf si un reverse proxy authentifie les utilisateurs, le mot de passe de l’interface web provient de <code>TL_WEB_PASSWORD_FILE</code> (recommandé). Si les fichiers sont peu pratiques, par exemple avec une pile Portainer, définissez <code>TL_WEB_PASSWORD</code>. Le fichier l’emporte si les deux sont définis. Les variables d’environnement sont visibles via <code>docker inspect</code> : préférez le fichier quand c’est possible.</p>
+<p>Dans une pile Portainer, ou si vous préférez éviter un fichier, remplacez la ligne <code>TL_WEB_PASSWORD_FILE</code> et le secret <code>web_password</code> par <code>TL_WEB_PASSWORD: ${WEB_PASSWORD}</code>, puis définissez <code>WEB_PASSWORD</code> dans les variables d’environnement de la pile.</p>
+<p>Les fichiers secrets Docker sont pris en charge avec <code>TL_INDEXER_API_KEY_FILE</code>, <code>TL_QBIT_PASSWORD_FILE</code>, <code>TL_QBIT_API_KEY_FILE</code>, <code>TL_DELUGE_PASSWORD_FILE</code>, <code>TL_TRANSMISSION_PASSWORD_FILE</code>, <code>TL_UTORRENT_PASSWORD_FILE</code> , <code>TL_ANNOUNCE_URL_FILE</code> et <code>TL_PROXY_PASSWORD_FILE</code>. Leur contenu n'est pas renvoyé au navigateur.</p>
+<h2 id="connexion-par-un-reverse-proxy">Connexion par un reverse proxy</h2>
+<p>Un reverse proxy qui authentifie déjà les utilisateurs (Traefik, Caddy, nginx ou un autre), par forward auth vers un fournisseur d'identité comme Authentik ou par authentification basique, peut remplacer le mot de passe de l'interface web. Définissez <code>TL_WEB_AUTH=proxy</code> et indiquez les adresses du proxy dans <code>TL_TRUSTED_PROXIES</code> (séparées par des virgules, CIDR accepté), ou passez <code>--web-auth proxy --trusted-proxy ADRESSE</code>. Le serveur n'a alors plus besoin de mot de passe et refuse de démarrer sans proxy de confiance.</p>
+<p>Toute requête venant de ces adresses agit comme le propriétaire ; les autres adresses reçoivent <code>403</code>. Ne faites confiance qu'à l'adresse du proxy lui-même, pas à son réseau Docker, et ne publiez aucun port : une requête par un port publié arrive depuis la passerelle Docker, qui fait partie de ce réseau. Donnez au proxy une adresse fixe hors de la plage dynamique du réseau (<code>--ip-range</code>), pour qu'aucun autre conteneur ne la reçoive pendant que le proxy est arrêté. Tout conteneur qui peut rejoindre ce réseau est dans le périmètre de confiance.</p>
+<p>Chaque mode ignore les réglages de l'autre : en mode proxy, <code>TL_WEB_PASSWORD</code> et <code>TL_WEB_PASSWORD_FILE</code> ne protègent rien, et en mode mot de passe, <code>TL_TRUSTED_PROXIES</code> n'est pas lu. Toute valeur de <code>TL_WEB_AUTH</code> autre que <code>password</code> ou <code>proxy</code> arrête le serveur au démarrage : une faute de frappe ne peut pas revenir en silence au mot de passe.</p>
+<p>Deux clients ne peuvent pas passer par la connexion du proxy et s'authentifient eux-mêmes :</p>
+<ul>
+<li>Les agents se connectent à <code>/mcp</code>. Ce sont des programmes, pas des navigateurs : ils ne peuvent pas suivre une page de connexion. Chaque requête porte le jeton d'agent que vous créez, et pouvez révoquer, dans l'interface web.</li>
+<li>Le compagnon du navigateur, l'extension qui lit votre session c411 pour le Profil, utilise cinq chemins sous <code>/api/companion/</code>. Il tourne en arrière-plan et n'envoie aucun cookie : il ne porte donc jamais la session du proxy. Chaque requête porte le jeton reçu lors de l'appairage depuis le Profil, et doit venir de l'extension appairée.</li>
+</ul>
+<p>Pour qu'ils fonctionnent, faites contourner la connexion du proxy à ces seuls chemins : <code>/mcp</code> et tout ce qui est sous <code>/mcp/</code>, et exactement <code>/api/companion/pair</code>, <code>/api/companion/snapshot</code>, <code>/api/companion/disconnect</code>, <code>/api/companion/commands</code> et <code>/api/companion/result</code>. Ne contournez jamais un préfixe plus large : une requête qui contourne la connexion arrive quand même depuis l'adresse du proxy, et tout autre chemin sous <code>/api/</code> la traiterait comme le propriétaire. Avec l'authentification basique, les agents ont besoin de ce contournement, car leur en-tête <code>Authorization</code> porte leur jeton. N'ajoutez pas le contournement d'un client que vous n'utilisez pas.</p>
+<p>Avec <code>TL_ROOT_PATH</code>, le contournement porte sur les chemins publics, par exemple <code>/torrentlinker/mcp</code> et <code>/torrentlinker/api/companion/pair</code>.</p>
+<p>La déconnexion se fait sur le proxy : dans ce mode, l'interface masque son bouton <strong>Déconnexion</strong>.</p>
+<p>Pour Traefik, <a href="https://github.com/TorrentLinker/TorrentLinker/blob/main/deploy/compose.traefik.yaml">deploy/compose.traefik.yaml</a> est un exemple prêt à l'emploi :</p>
+<pre><code class="language-bash">docker compose -f compose.yaml -f deploy/compose.traefik.yaml up -d
+</code></pre>
+<p>Sans les sources, copiez l'override à côté de votre <code>compose.yaml</code> et passez <code>-f compose.traefik.yaml</code>. Gardez-y un seul middleware : le forward auth d'Authentik, ou un fichier d'utilisateurs pour l'authentification basique. Son routeur optionnel <code>torrentlinker-tokens</code> est le contournement des jetons décrit ci-dessus.</p>
+<h2 id="sans-docker">Sans Docker</h2>
+<pre><code class="language-bash">pip install '.[web]'
+torrentlinker serve --config ./torrentlinker-data \
+  --password-file ./deploy/web-password.txt --root /chemin/des/medias
+</code></pre>
+<p>Le serveur vise Linux et les NAS Linux. Pour installer l'interface de bureau depuis les sources, utilisez <code>pip install '.[desktop]'</code>. Un seul processus serveur peut utiliser un dossier de configuration. Pour un reverse proxy sous <code>/torrentlinker</code>, définissez <code>TL_ROOT_PATH=/torrentlinker</code>, retirez ce préfixe en amont et ouvrez l'URL avec son slash final.</p>
+<h2 id="limites-de-cette-première-interface">Limites de cette première interface</h2>
+<p>L'extraction d'archives et les renommages sur disque nécessaires à certains reseeds µTorrent et rTorrent restent dans l'application de bureau. L'éditeur web prépare les descriptions, NFO, options de catégorie, images hébergées et brouillons ; la prévisualisation 3D reste dans l'application de bureau. La publication finale d'un brouillon se fait sur c411. Un Upload préparé peut être envoyé au client depuis la même session serveur ; après un redémarrage, vérifiez d'abord le brouillon et utilisez l'application de bureau si nécessaire.</p>
+<h2 id="corriger-les-dossiers-et-utiliser-le-cache">Corriger les dossiers et utiliser le cache</h2>
+<p>Les paramètres permettent de retirer un dossier, même si son montage est déjà déconnecté. Les téléchargements et le planificateur vérifient la destination avec un fichier existant ou un fichier temporaire. Un test réussi est mémorisé cinq minutes pour le même client, les mêmes chemins et la même identité du dossier monté, sans persister après redémarrage. Un échec bloque l'opération.</p>
+<p>Créer un plan actualise les entrées récentes du catalogue. Les estimations Zen et les notes restent provisoires. Le statut indique les limites de pagination connues et la présence de données Zen Lab. Si l’actualisation est lente ou indisponible, arrêtez-la dans Activité, puis cochez <strong>Utiliser le catalogue en cache sans actualiser</strong> et recréez le plan.</p>
+<h2 id="utiliser-linterface-web-au-quotidien">Utiliser l’interface web au quotidien</h2>
+<p>La rubrique et l’onglet sélectionnés sont conservés dans le fragment de l’URL, par exemple <code>#/library/folders</code> ou <code>#/zen/plan</code>. Un rechargement, une reconnexion et les boutons Précédent/Suivant du navigateur restaurent cet emplacement. Vous pouvez l’ajouter aux favoris, même si TorrentLinker utilise un préfixe d’URL. Le contenu des formulaires et les fichiers sélectionnés ne sont pas enregistrés dans l’URL.</p>
+<p>Une fois l’assistant terminé, <strong>Torrents</strong> affiche le client connecté. Filtrez la liste par tracker, catégorie ou état, puis sélectionnez les torrents à gérer. Les commandes demandent confirmation lorsque nécessaire. <strong>Activité</strong> suit leur progression et permet d’annuler une tâche encore en cours.</p>
+<p><img src="/guide/images/web/torrents-fr.png" alt="Gestion des torrents dans le navigateur" /></p>
+<p><strong>Paramètres</strong> permet de reprendre la configuration. À l’étape des dossiers, importez les chemins du client et associez-les aux dossiers accessibles au serveur. Si vous n’avez aucun montage, passez cette étape pour gérer les torrents à distance ; les fonctions nécessitant les fichiers restent indisponibles.</p>
+<p><img src="/guide/images/web/storage-fr.png" alt="Configuration du stockage dans le navigateur" /></p>
+<p><strong>Documentation</strong>, au-dessus des <strong>Paramètres</strong>, ouvre ces mêmes guides sans quitter l’interface. Choisissez un guide dans le sélecteur ; la flèche revient au guide précédent. Le sélecteur de langue de la barre latérale change aussi la langue des guides. Le lien <strong>GitHub</strong> ouvre leur version en ligne.</p>
+<h3 id="fonctionnalités">Fonctionnalités</h3>
+<p>Le propriétaire peut activer ou désactiver <strong>Cross-seed</strong>, <strong>Fichiers</strong>, <strong>Organisation</strong>, <strong>Ranger</strong> et <strong>Disques</strong> dans <strong>Paramètres → Fonctionnalités</strong>, chacun séparément. Organisation et Disques s’appuient sur Fichiers, et Ranger (avec Auto) sur Organisation : désactiver l’un arrête aussi ce qui en dépend. Une fonctionnalité désactivée ne fait aucun travail en arrière-plan, ne déplace ni ne supprime rien, répond « introuvable » sur ses routes et aucun outil d’agent n’agit pour elle. L’opération en cours se termine, la suivante est refusée. Réactiver restaure les réglages et l’historique. Sur une nouvelle installation, Fichiers, Organisation, Ranger et Disques démarrent désactivés jusqu’à ce que le propriétaire les active. Une installation mise à niveau les garde activés, comme avant l’arrivée de ces réglages. Une fonctionnalité qui agit seule, ajoutée dans une version ultérieure, démarre désactivée. Cross-seed garde un choix déjà fait. Les membres et les agents ne peuvent pas modifier ces réglages.</p>
+<p>Le propriétaire peut aussi masquer des pages du menu. Par exemple, masquer les flux RSS laisse tourner les abonnements automatiques déjà approuvés. La bibliothèque, Reseed, les torrents, les tâches, les paramètres et la documentation restent accessibles.</p>
+<p>Pour imposer ce choix sur le serveur, définissez <code>TL_WEB_FEATURES_OFF=files,cross-seed</code> avant de lancer le serveur web ou le conteneur. Séparez les noms par des virgules. Une fonctionnalité forcée désactive aussi ce qui en dépend. Les paramètres indiquent les fonctionnalités verrouillées. Retirez un nom et redémarrez pour retrouver le choix enregistré. Pour les pages, les noms acceptés sont <code>zen</code>, <code>search</code>, <code>upload</code>, <code>feeds</code>, <code>media</code>, <code>assistant</code>, <code>community</code> et <code>profile</code>. Le réglage des comptes membres reste indépendant.</p>
+<h3 id="membres-facultatifs">Membres facultatifs</h3>
+<p>Les membres sont désactivés par défaut. Définissez <code>TL_WEB_MEMBERS=on</code> ou passez <code>--members on</code> pour activer les comptes personnels, invitations, écrans partagés et demandes. Redémarrez le serveur après modification.</p>
+<p>Lorsque les membres sont désactivés, le mot de passe du serveur ou un proxy de confiance connecte toujours le propriétaire. Les en-têtes d'identité du proxy sont ignorés, y compris ceux d'Authelia ou Authentik. Les routes des membres répondent 404 et leurs commandes sont masquées. La désactivation révoque les liens d'invitation et de mot de passe, les sessions des membres et les jetons des écrans partagés. Les comptes et leur historique sont conservés, mais une nouvelle connexion est nécessaire après réactivation.</p>
+<h3 id="utiliser-les-membres">Utiliser les membres</h3>
+<p>Le propriétaire ouvre <strong>Paramètres → Utilisateurs</strong> pour créer un membre, choisir ses permissions (fonctions, dossiers de la bibliothèque, types de contenu, contenu adulte, faire ou accepter des demandes, gérer les membres) et envoyer un lien d’invitation. Un membre se connecte avec son nom et son mot de passe, ne voit que ce que ses permissions autorisent, et gère son mot de passe, ses spectateurs et ses codes PIN dans <strong>Mon compte</strong>.</p>
+<p>Pour proposer <strong>Se connecter avec Jellyfin</strong>, connectez le serveur dans <strong>Paramètres → Connexions → Serveurs multimédia</strong>, puis activez la connexion Jellyfin dans <strong>Utilisateurs</strong>. Vous pouvez lier un compte Jellyfin à un membre existant. Un membre importé de Seerr qui possède déjà ce lien peut se connecter sans invitation. Un nouvel utilisateur Jellyfin attend votre approbation. Après l’avoir approuvé, accordez-lui ses permissions dans sa fiche. <a href="/guide/fr/imports.html">Importer des membres de Seerr</a>.</p>
+<p><img src="/guide/images/jellyfin-approval.png" alt="Demande de connexion Jellyfin en attente dans Utilisateurs" /></p>
+<ul>
+<li><strong>Spectateurs et écrans partagés.</strong> Un spectateur regarde sous un compte sans se connecter, avec sa propre progression et ses listes de lecture. Un navigateur marqué comme écran partagé demande qui regarde ; un spectateur moins restreint demande un code PIN.</li>
+<li><strong>Classifications d’âge.</strong> Les films et séries ont un âge minimum (Tous publics, −10, −12, −16, −18). La limite d’âge d’un membre masque ce qui la dépasse, et les titres sans classification sous toute limite.</li>
+<li><strong>Demandes de titres.</strong> Dans <strong>Médias → Mes demandes</strong>, cherchez un film ou une série. Pour une série, choisissez les saisons. Un approbateur examine la demande, choisit la release ou indique le motif du refus. Vous pouvez aussi demander un film depuis <strong>Sur le tracker</strong>. <a href="/guide/fr/media.html">Demandes et suivis de séries</a>.</li>
+<li><strong>Demandes du foyer.</strong> Dans <strong>Mon compte</strong>, le titulaire d’un compte (ou le propriétaire) peut activer <strong>Peut demander des films</strong> pour un spectateur, désactivé par défaut. Ce spectateur peut alors demander un film depuis un écran partagé ; la demande attend dans la cloche de Médias du titulaire, sous <strong>Demandes de mon foyer</strong>, où il l’accepte en une demande à lui, sur son propre quota, ou la refuse avec un mot. Sur le compte du propriétaire, accepter ouvre le choix de la release et télécharge directement.</li>
+<li><strong>Assistant des membres.</strong> Chaque membre a un assistant privé, avec des plafonds quotidiens fixés par le propriétaire.</li>
+</ul>
+<h3 id="envoyer-les-notifications-du-propriétaire-à-un-webhook">Envoyer les notifications du propriétaire à un webhook</h3>
+<p>Dans <strong>Paramètres → Notifications → Webhooks</strong>, cliquez sur <strong>Ajouter un webhook</strong> et indiquez un nom et l’adresse du destinataire. Choisissez <strong>JSON générique</strong>, Discord, ntfy ou Gotify. Sous <strong>Reçoit</strong>, cochez les téléchargements, les demandes, le cross-seed ou les échecs. Enregistrez puis cliquez sur <strong>Envoyer une notification de test</strong> pour vérifier la livraison.</p>
+<p>Après l’enregistrement, seul le nom d’hôte reste visible. Utilisez <strong>Remplacer l’adresse</strong> pour changer de destinataire. En cas d’échec, TorrentLinker réessaie après 30 secondes, une minute et deux minutes. Si tous les essais échouent, <strong>Notifications non livrées</strong> affiche l’erreur et le nombre de tentatives. Corrigez la destination, testez-la puis cliquez sur <strong>Ignorer</strong> pour retirer l’ancienne erreur. Les membres règlent de leur côté les notifications par courriel et dans le navigateur.</p>
+<h3 id="notifications-des-membres">Notifications des membres</h3>
+<p>Lorsque les membres sont activés, Notifications affiche les événements de votre compte et un compteur de notifications non lues. Les approbateurs reçoivent les nouvelles demandes et les souhaits ; les demandeurs reçoivent les décisions et les annonces de disponibilité. Le propriétaire reçoit aussi les événements d’invitation, d’écran partagé, de blocage de connexion et de marge de téléchargement configurée.</p>
+<p>Dans Paramètres → Notifications, le propriétaire active les e-mails SMTP et les notifications du navigateur, définit les choix par défaut et renseigne l’adresse publique de l’application. Le préréglage OVHcloud MX Plan utilise <code>ssl0.ovh.net</code>, le port 465 et SSL/TLS. L’identifiant est l’adresse e-mail complète. Chaque compte choisit ensuite ses préférences. Les e-mails et notifications du navigateur sont désactivés au départ ; les notifications dans l’application restent disponibles. Les e-mails contiennent le titre, l’état et le lien vers l’application. Les notes de refus restent dans l’application.</p>
+<p>Les notifications du navigateur nécessitent HTTPS et une autorisation dans ce navigateur. La déconnexion supprime son abonnement. Un envoi échoué est retenté jusqu’à cinq tentatives. Les identifiants SMTP et les clés du navigateur utilisent le stockage des secrets configuré. Les liens d’invitation et de mot de passe peuvent aussi être envoyés depuis Utilisateurs après configuration SMTP.</p>
+</main></body></html>

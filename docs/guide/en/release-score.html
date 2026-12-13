@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReleaseScore · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="releasescore">ReleaseScore</h1>
+<p>ReleaseScore compares a release’s video and audio facts with your selected profile. The small pill in Search shows an approximate score from listing data. A question mark means there are not enough facts, including season packs without a reliable total duration. It makes no additional Indexer requests.</p>
+<p>Colour expresses profile fit, independently of the number: green fits, yellow misses one criterion, grey misses two or more, and red exceeds the profile’s size cap. The star marks the highest scoring green result on the current page. Open a result for the MediaInfo calculation and its explanation, when MediaInfo is available. A calculated score is not a guarantee of subjective quality or playback compatibility.</p>
+<h2 id="choose-a-profile-for-your-equipment">Choose a profile for your equipment</h2>
+<ol>
+<li>Open <strong>Settings → ReleaseScore</strong>.</li>
+<li>Expand <strong>Your equipment</strong>. Enter your screen size and viewing distance, then choose the screen definition and sound system.</li>
+<li>Set HDR, Dolby Vision, AV1, DTS and AVI support according to the device you actually use for playback. Leave an unknown capability as <strong>Unknown</strong>.</li>
+<li>Choose your priority: saving space, balance or quality.</li>
+</ol>
+<p><strong>Media suggests releases from</strong> sets the score Media's tracker rows require (90 by default); see the Media guide.
+5. Click <strong>Save equipment and use its recommendation</strong>. This creates and selects a profile based on those answers.
+6. Return to Search and compare a few familiar releases. Open a result to read the score explanation before choosing it.</p>
+<p><img src="/guide/images/en/release-score-equipment.png" alt="ReleaseScore equipment questionnaire" /></p>
+<p>To tune a profile yourself, choose it in the same card, adjust its limits, then click <strong>Save ReleaseScore</strong>. <strong>Duplicate</strong> is useful when you want to keep an existing profile and try another preference. Built-in profiles can be reset; custom profiles can be renamed or deleted. Changes update open results locally.</p>
+<p><img src="/guide/images/en/settings-search.png" alt="ReleaseScore profile controls and separate save action" /></p>
+<h2 id="read-the-pill-before-choosing-a-release">Read the pill before choosing a release</h2>
+<table>
+<thead>
+<tr>
+<th>Display</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Green</td>
+<td>Fits the selected profile</td>
+<td>Compare the score and the release details</td>
+</tr>
+<tr>
+<td>Yellow</td>
+<td>Misses one profile criterion</td>
+<td>Open the explanation to see which criterion</td>
+</tr>
+<tr>
+<td>Grey</td>
+<td>Misses two or more criteria</td>
+<td>Check whether this is the right profile or release</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>Exceeds the profile's size cap</td>
+<td>Check the size limit, even if the number is high</td>
+</tr>
+<tr>
+<td>Question mark</td>
+<td>Not enough facts for a score</td>
+<td>Inspect details; a season pack needs reliable duration facts</td>
+</tr>
+<tr>
+<td>Star</td>
+<td>Highest scoring green result on this page</td>
+<td>Treat it as a comparison aid, not a playback guarantee</td>
+</tr>
+</tbody>
+</table>
+<p>A yellow 74 and a red 88 can both be correct. The number estimates quality; the colour reports whether that release fits your profile. A high number does not cancel a size limit. Dolby Vision, AVI, AV1 and DTS capabilities affect all profiles. Advanced Poussée scoring is not available yet.</p>
+<h2 id="credits-and-licence">Credits and licence</h2>
+<p>The Rapide formula follows <a href="https://github.com/Pilaleur/releasescore">ReleaseScore</a> 0.3.0 by Pila33, commit <code>cb65746203871d29a04acdf5447c3f662ba072cb</code>. TorrentLinker ports the calculation to Python. Estimates follow the author’s documented rules; they may differ substantially from measured facts.</p>
+<pre><code class="language-text">MIT License
+
+Copyright (c) 2026 Pila33
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+</code></pre>
+</main></body></html>

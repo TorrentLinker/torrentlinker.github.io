@@ -1,0 +1,41 @@
+
+body {
+  max-width:76ch;
+  margin:auto;
+  padding:1.5rem;
+  font:1rem/1.65 Inter,system-ui,sans-serif;
+  color:#182328;
+}
+nav {
+  display:flex;
+  flex-wrap:wrap;
+  gap:1.4rem;
+  padding-bottom:1rem;
+  border-bottom:1px solid #bac7ca;
+}
+a {
+  color:#075e74;
+}
+img {
+  max-width:100%;
+  height:auto;
+}
+pre {
+  padding:1rem;
+  background:#f1f5f6;
+  overflow:auto;
+}
+table {
+  display:block;
+  overflow:auto;
+  border-collapse:collapse;
+}
+th,td {
+  padding:.35rem .7rem;
+  border:1px solid #ccd5d7;
+  text-align:left;
+}
+h1,h2,h3 {
+  line-height:1.2;
+}
+

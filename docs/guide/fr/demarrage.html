@@ -1,0 +1,115 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Installer et configurer · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Téléchargements</a></nav><main><h1 id="installer-et-configurer">Installer et configurer</h1>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/en/getting-started.html">English</a></p>
+<p><a href="#installation">Installation</a> · <a href="#configuration-initiale">Configuration initiale</a> · <a href="#client-torrent-dans-docker-sur-un-nas-ou-sur-un-autre-ordinateur">Client torrent dans Docker, sur un NAS ou sur un autre ordinateur</a> · <a href="#proxy">Proxy</a> · <a href="#se-rep%C3%A9rer-dans-linterface">Se repérer dans l’interface</a></p>
+<p>Commencez par connecter votre indexeur et votre client torrent. Vous pourrez ensuite ajouter vos dossiers et choisir les fonctions qui vous intéressent.</p>
+<p>Captures de l’interface française en thème sombre, avec des données d’exemple.</p>
+<h2 id="installation">Installation</h2>
+<p>Téléchargez le fichier Windows ou Linux depuis la <a href="https://github.com/TorrentLinker/TorrentLinker/releases/latest">dernière version</a>. Sous Windows, lancez <code>TorrentLinker.exe</code>. Sous Linux, rendez l’AppImage exécutable dans les propriétés du fichier, puis ouvrez-la.</p>
+<p>Si le texte disparaît, quittez TorrentLinker. Dans le menu des applications, faites un clic droit sur TorrentLinker et choisissez <strong>Démarrer avec le rendu logiciel</strong>. Si vous ouvrez directement l’AppImage ou utilisez un ancien lanceur, créez un raccourci dans l’éditeur de menus avec la commande ci-dessous. Remplacez le chemin entre guillemets par celui de votre AppImage. Ce raccourci fonctionne aussi avec la bêta 49.</p>
+<pre><code class="language-text">env QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu &quot;/path/to/TorrentLinker-x86_64.AppImage&quot;
+</code></pre>
+<p><img src="/guide/images/bienvenue.png" alt="Accueil sans clé API" /></p>
+<h3 id="appimage--erreur-glx-au-démarrage">AppImage : erreur GLX au démarrage</h3>
+<p>Sur certains systèmes Mesa récents, les anciennes AppImages embarquent une <code>libstdc++.so.6</code> trop ancienne pour les pilotes du système. Le lancement échoue avec <code>Could not initialize GLX</code>. Sur Ubuntu x86_64, ce contournement utilise les bibliothèques du système pour ce lancement :</p>
+<pre><code class="language-sh">LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6:/usr/lib/x86_64-linux-gnu/libgcc_s.so.1 ./TorrentLinker-x86_64.AppImage
+</code></pre>
+<p>Ne désactivez pas GLX avec <code>QT_XCB_GL_INTEGRATION=none</code> : Qt peut alors échouer à créer la fenêtre. La correction retire ces deux bibliothèques des prochaines AppImages. Celles du système doivent être au moins compatibles avec Ubuntu 22.04, le système de compilation.</p>
+<h2 id="configuration-initiale">Configuration initiale</h2>
+<p>Au premier lancement, ou si aucune clé API d’indexeur n’est enregistrée, un message de bienvenue ouvre les Paramètres de connexion. Les chargements automatiques attendent la configuration. Après enregistrement de la clé, l’application charge vos données sans redémarrage. Si vous annulez ou enregistrez sans clé, elle reste en attente avec un lien vers les Paramètres.</p>
+<ol>
+<li>Activez l’interface Web de votre client torrent :
+<ul>
+<li><strong>qBittorrent</strong> : <strong>Outils → Options → Interface Web</strong>.</li>
+<li><strong>Transmission</strong> 4.x : activez l’accès distant dans <strong>Préférences → Distant</strong>. L’ajout de <code>.part</code> aux noms des fichiers incomplets doit être désactivé pour les remises en seed, sinon Transmission renommerait vos fichiers pendant la vérification. TorrentLinker propose de désactiver cette option. Transmission ne sait renommer les fichiers et dossiers que sur place : une correspondance nécessitant une autre organisation des dossiers ne peut pas être remise en seed avec ce client. Voir <a href="https://github.com/TorrentLinker/TorrentLinker/blob/main/docs/adr/0010-transmission-with-whole-file-names-and-in-place-renames.md">ADR-0010</a>.</li>
+<li><strong>Deluge</strong> 2.x : lancez son interface Web (<code>deluge-web</code>, port 8112 par défaut), connectez-la à son daemon et activez le plugin <strong>Label</strong> dans <strong>Préférences → Plugins</strong>. TorrentLinker utilise les labels <code>torrentlinker</code>, <code>torrentlinker-verifying</code>, <code>torrentlinker-partial</code> et <code>torrentlinker-zen</code> pour suivre ses torrents, comme il utilise les tags de qBittorrent.</li>
+<li><strong>rTorrent</strong> : saisissez l’adresse XML-RPC indiquée par votre seedbox ou ruTorrent, souvent terminée par <code>/RPC2</code>, avec l’identifiant et le mot de passe du serveur web, ou le port SCGI de rTorrent sous la forme <code>scgi://hôte:port</code>. Voir <a href="/guide/fr/torrents.html#rtorrent">rTorrent</a>.</li>
+<li><strong>µTorrent Classic / BitTorrent Classic</strong> : activez <strong>Préférences → Avancé → Interface Web</strong> et définissez un identifiant et un mot de passe. Dans Dossiers, choisissez un dossier de téléchargement par défaut et activez <strong>Ne pas démarrer les téléchargements automatiquement</strong>. Utilisez le port de l'interface Web indiqué par le client. TorrentLinker accepte ce dossier et ses sous-dossiers. La remise en seed et la mise en seed des uploads peuvent demander une confirmation pour renommer les fichiers sur le disque ; les correspondances partielles ne sont pas prises en charge. Cette intégration est expérimentale. BitTorrent Web est une autre application et ne fonctionne pas avec cette connexion.</li>
+</ul>
+</li>
+<li>Ouvrez <strong>Paramètres → Connexions</strong>, choisissez votre <strong>Client</strong> et renseignez sa connexion, puis l’URL et la clé API de l’indexeur. Ajoutez votre URL d’annonce pour les uploads. qBittorrent accepte un nom d’utilisateur et un mot de passe, ou une clé API d’interface Web lorsqu’elle est disponible. Deluge utilise l’adresse et le mot de passe de son interface Web. Transmission utilise son adresse distante et, si vous en avez défini, ses identifiants.</li>
+<li>Ajoutez vos dossiers depuis <strong>Bibliothèque → Ajouter un dossier…</strong>, ou dans les Paramètres, pour trouver les fichiers à remettre en seed.</li>
+<li>Définissez les dossiers de téléchargement des catégories à inclure dans les Plans, ou un dossier par défaut. Les catégories sans dossier résolu sont exclues.</li>
+<li>Si votre client fonctionne dans Docker, sur un NAS ou sur un autre ordinateur, configurez <strong>Paramètres → Chemins du client</strong>, comme expliqué dans la section suivante.</li>
+</ol>
+<p><img src="/guide/images/connexions.png" alt="Paramètres de connexion" /></p>
+<h2 id="client-torrent-dans-docker-sur-un-nas-ou-sur-un-autre-ordinateur">Client torrent dans Docker, sur un NAS ou sur un autre ordinateur</h2>
+<p><img src="/guide/images/chemins.png" alt="Correspondances de chemins" /></p>
+<p>Le client voit alors vos dossiers sous des chemins différents. Par exemple, un conteneur Docker voit <code>/data</code>, alors que cet ordinateur accède aux mêmes fichiers par <code>/mnt/nas</code> ou <code>Z:\</code>. TorrentLinker doit connaître cette correspondance pour reconnaître les torrents existants, remettre les fichiers en seed et envoyer les téléchargements vers un dossier accessible au client.</p>
+<p>Dans <strong>Paramètres → Chemins du client</strong> :</p>
+<ol>
+<li>Renseignez d’abord la connexion au client et vos dossiers de Bibliothèque ou de téléchargement.</li>
+<li>Cliquez sur <strong>Détecter</strong>. TorrentLinker lit quelques torrents de chaque dossier utilisé par le client et recherche leurs fichiers par nom et taille dans vos dossiers et leurs dossiers parents. Il ajoute les correspondances trouvées, par exemple <code>/mnt/nas</code> ↔ <code>/data</code>, avec le nombre de torrents reconnus.</li>
+<li><strong>Vérifier</strong> compte les torrents dont le dossier existe sur cet ordinateur pour chaque correspondance. L’application signale aussi les dossiers de téléchargement probablement inaccessibles au client.</li>
+<li>Enregistrez.</li>
+</ol>
+<p>Vous pouvez ajouter une correspondance manuellement avec <strong>Ajouter un dossier…</strong> : choisissez le dossier sur cet ordinateur, puis indiquez son chemin tel que le client le voit. Une correspondance couvre tous les sous-dossiers ; si plusieurs correspondent, la plus précise s’applique.</p>
+<p>Sous Windows, un lecteur réseau comme <code>Y:\</code> peut apparaître dans la file sous sa forme réseau complète, par exemple <code>\\nas\partage\</code>. Si Transmission dans Docker refuse un téléchargement avec « download directory path is not absolute », comparez le Dossier de téléchargement affiché dans la file avec la colonne <strong>Sur cet ordinateur</strong>. Sur les versions jusqu'à beta.27, utilisez le même chemin réseau complet dans cette colonne. Gardez le chemin Linux du conteneur, par exemple <code>/downloads/complete</code>, dans <strong>Dans le client</strong>. Voir les torrents existants confirme la connexion, mais ne garantit pas que le chemin d'un nouvel envoi est correctement traduit.</p>
+<table>
+<thead>
+<tr>
+<th>Installation</th>
+<th>Sur cet ordinateur</th>
+<th>Dans le client</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker local, volume <code>-v /srv/media:/data</code></td>
+<td><code>/srv/media</code></td>
+<td><code>/data</code></td>
+</tr>
+<tr>
+<td>Client sur NAS, partage monté sous Linux</td>
+<td><code>/mnt/nas/media</code></td>
+<td><code>/volume1/media</code></td>
+</tr>
+<tr>
+<td>Client sur NAS, partage monté comme lecteur Windows</td>
+<td><code>Z:\</code></td>
+<td><code>/volume1/media</code></td>
+</tr>
+<tr>
+<td>Docker sur NAS, partage monté ici</td>
+<td><code>/mnt/nas/media</code></td>
+<td><code>/data</code></td>
+</tr>
+</tbody>
+</table>
+<p>La détection et les vérifications communiquent uniquement avec votre client torrent.</p>
+<h2 id="vous-utilisez-déjà-sonarr-ou-radarr">Vous utilisez déjà Sonarr ou Radarr</h2>
+<p>Avec deux disques et une instance de Transmission, une seule connexion à Transmission suffit dans TorrentLinker. Montez les deux disques dans le conteneur TorrentLinker et définissez <code>TL_STORAGE_ROOTS=/data/extdrivemovies:/data/extdrive</code> pour autoriser les deux racines. Dans <strong>Paramètres → Chemins du client</strong>, ajoutez une ligne par point de montage partagé.</p>
+<table>
+<thead>
+<tr>
+<th>Dans TorrentLinker</th>
+<th>Dans Transmission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/data/extdrivemovies</code></td>
+<td><code>/extdrivemovies</code></td>
+</tr>
+<tr>
+<td><code>/data/extdrive</code></td>
+<td><code>/extdrive</code></td>
+</tr>
+</tbody>
+</table>
+<p>Par exemple, Transmission partage un fichier sous <code>/extdrivemovies/transmission/complete/radarr</code>. Avec la première correspondance, TorrentLinker retrouve ce même fichier sous <code>/data/extdrivemovies/transmission/complete/radarr</code>. Un lien physique créé par Radarr peut lui donner un second nom sous <code>/data/extdrivemovies/Movies</code>. Conservez les deux entrées sur le disque. Associer directement le dossier de téléchargement terminé à <code>Movies</code> ferait chercher le fichier sous le mauvais nom.</p>
+<p>Ajoutez séparément les cinq dossiers dans <strong>Paramètres → Dossiers de bibliothèque</strong>. Sur le premier disque, ajoutez <code>Movies</code> comme films. Sur le second, ajoutez <code>Kids animes</code> comme films et <code>Kids TV Show</code>, <code>Manga animes</code> et <code>TV Shows</code> comme séries. Ces trois dernières bibliothèques peuvent recevoir des fichiers du même dossier de catégorie Transmission, <code>/extdrive/transmission/complete/tv-sonarr</code>. Une seule correspondance couvre les trois.</p>
+<p>Tant que Sonarr ou Radarr gère ces fichiers, laissez ses dossiers de bibliothèque et de téléchargement sans rôle dans Organisation. En particulier, attribuer le rôle Provenance à un dossier de téléchargements terminés permet à Auto de ranger le prochain torrent terminé.</p>
+<h2 id="proxy">Proxy</h2>
+<p>Pour accéder à Internet par un proxy, renseignez <strong>Paramètres → Connexions → Proxy</strong> : <code>http://host:port</code>, <code>https://…</code>, <code>socks5://host:port</code> ou <code>socks5h://…</code> pour résoudre aussi les noms de domaine via le proxy. Ajoutez ses identifiants si nécessaire ; le mot de passe reste dans le trousseau système. Les connexions à c411, TMDb, au catalogue Zen Lab, aux images et au test de débit passent alors par ce proxy. Le client torrent est contacté directement, car il se trouve généralement sur cet ordinateur ou sur le réseau local, sauf si vous cochez l’option qui lui applique également le proxy. <strong>Tester le proxy</strong> affiche l’adresse vue par c411. Le proxy s’applique dès l’enregistrement.</p>
+<h2 id="se-repérer-dans-linterface">Se repérer dans l’interface</h2>
+<p>Sur un petit écran, vous pouvez réduire la fenêtre : la zone de travail devient défilante si son contenu ne tient plus. La navigation reste visible. Utilisez les barres de défilement pour atteindre les commandes à droite ou en bas.</p>
+<p>Depuis la version 0.5.0, <strong>Recherche</strong> rejoint les espaces <strong>Zen</strong>, <strong>Bibliothèque</strong>, <strong>Upload</strong> et <strong>Paramètres</strong>. Zen sépare <strong>En partage</strong>, <strong>Plan</strong> et <strong>Catalogue</strong> ; Upload sépare la préparation d’un upload et les <strong>Brouillons</strong>. Dans <strong>Paramètres → Général → Thème</strong>, choisissez Système, Clair ou Sombre. Le mode Système suit les préférences du bureau, y compris le mode sombre explicite de GNOME. Le changement de thème s’applique dès l’enregistrement. <strong>Taille de l’interface</strong> (de 75 % à 200 %) agrandit ou réduit toute l’interface du bureau, en plus de la mise à l’échelle du système, pour les écrans où celle-ci ne convient pas ; elle s’applique après le redémarrage de l’application.</p>
+<p>Cliquez sur l’en-tête d’une colonne pour trier, puis une seconde fois pour inverser l’ordre. Faites glisser la séparation entre deux en-têtes pour redimensionner une colonne, ou double-cliquez pour l’ajuster au contenu. Les tailles, nombres de seeders et estimations de Zen se trient numériquement. La Bibliothèque et la liste des torrents en partage disposent aussi d’un filtre textuel. Les actions de la Bibliothèque restent au-dessus de la liste ; le menu <strong>Analyser</strong> contient l’analyse complète qui ignore le cache. <strong>Ctrl+1/2/3/4</strong> change d’espace, <strong>Ctrl+F</strong> place le curseur dans la recherche ou le filtre de la Bibliothèque, et <strong>Ctrl+,</strong> ouvre les Paramètres.</p>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/en/getting-started.html">English</a></p>
+<h2 id="ce-que-lapplication-vous-dit">Ce que l’application vous dit</h2>
+<p>Chaque action reçoit une réponse sous forme de notification, et un bouton indique qu’il travaille. Les erreurs connues du serveur s’affichent comme alertes dans votre langue. Une barre d’en-tête porte la navigation sur ordinateur, un tiroir sur téléphone. Les lignes de tracker de Médias disent pourquoi elles sont vides, et <strong>Activité</strong> décrit les tâches en mots simples.</p>
+<h2 id="consulter-les-guides-dans-lapplication">Consulter les guides dans l’application</h2>
+<p>Cliquez sur <strong>Documentation</strong>, juste au-dessus des <strong>Paramètres</strong>. Recherchez un guide dans la liste de gauche, puis choisissez un chapitre. Les liens entre guides restent dans l’application ; <strong>Précédent</strong> et <strong>Suivant</strong> retrouvent vos lectures. Le sélecteur propose les guides français et anglais. <strong>Ouvrir en ligne</strong> ouvre la version du dépôt dans votre navigateur.</p>
+<p><img src="/guide/images/documentation.png" alt="Documentation intégrée en français" /></p>
+<p>Les guides et leurs captures sont fournis avec l’application. Aucune clé API ni connexion à un client torrent n’est nécessaire pour les lire. Pour installer l’interface web sur un NAS ou une seedbox, suivez le <a href="/guide/fr/web-docker.html">guide Web et Docker</a>.</p>
+</main></body></html>

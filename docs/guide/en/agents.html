@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agents and MCP access · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="agents-and-mcp-access">Agents and MCP access</h1>
+<p>Connect an MCP-compatible assistant to TorrentLinker to inspect torrents, search c411, prepare Plans and propose actions. For built-in model connections, chat and scheduled tasks, see <a href="/guide/en/assistant.html">Assistant and automations</a>.</p>
+<h2 id="connect-an-assistant">Connect an assistant</h2>
+<ol>
+<li>On desktop, open <strong>Settings → Agent access</strong>. In the Web UI, open <strong>Settings → Agent access</strong>.</li>
+<li>Enable access, choose <strong>New connection</strong>, name it and select the Torrent Clients it may use.</li>
+<li>Leave <strong>Proposals only</strong> selected for the first connection. Set the daily download budget, torrent count and free-space reserve.</li>
+<li>Create the connection and copy its token. It is shown once. Store it in your assistant's secret settings, not a shared chat or repository.</li>
+<li>Configure the assistant with the endpoint shown in TorrentLinker and an <code>Authorization: Bearer YOUR_TOKEN</code> header. Keep TorrentLinker running.</li>
+</ol>
+<p>On desktop and WebUI, <strong>Agent access</strong> stays inside Settings. <strong>Connections</strong> lists existing MCP connections with their status, Torrent Clients, permissions and limits. Use <strong>Revoke connection</strong> to invalidate a token. <strong>New connection</strong> creates a token; <strong>Save token to file…</strong> saves it locally on desktop or downloads it in the browser. Tokens appear only once and are cleared when you leave the creation panel. <strong>Proposals and activity</strong> contains approvals, jobs and saved goals. Connection changes apply immediately.</p>
+<p>On desktop, proposals approved while Settings is open run after it closes, and changed settings can invalidate a proposal. WebUI approvals run immediately through the shared authorization checks.</p>
+<p>The desktop endpoint is <code>http://127.0.0.1:8790/mcp/</code>. For the Web UI, use <code>/mcp/</code> on its server address. A remote connection needs HTTPS. MCP uses its own token, not the Web UI's login cookie. When a reverse proxy signs users in for the Web UI, route <code>/mcp</code> around its sign-in: see <a href="/guide/en/web-docker.html#sign-in-through-a-reverse-proxy">Sign in through a reverse proxy</a>.</p>
+<p>Assistants must support Streamable HTTP with custom bearer headers. Compatibility depends on the assistant; browser-cookie or OAuth-only connectors cannot use this endpoint directly.</p>
+<p>For a local assistant using stdio, install the package with desktop dependencies and use:</p>
+<pre><code class="language-json">{
+  &quot;command&quot;: &quot;torrentlinker-mcp&quot;,
+  &quot;args&quot;: [&quot;--url&quot;, &quot;http://127.0.0.1:8790/mcp/&quot;],
+  &quot;env&quot;: {&quot;TL_MCP_TOKEN&quot;: &quot;YOUR_TOKEN&quot;}
+}
+</code></pre>
+<p>This bridge connects to the running app. It does not start another TorrentLinker database. On Windows, use the Python console entry point for stdio; a windowed executable may not provide standard input/output.</p>
+<p><img src="/guide/images/en/agent-access.png" alt="Desktop agent access" /></p>
+<p><img src="/guide/images/web/agent-access-en.png" alt="Web agent access" /></p>
+<h2 id="try-a-small-plan">Try a small Plan</h2>
+<p>Ask your assistant:</p>
+<blockquote>
+<p>Inspect the allowed clients and refresh their torrents. Prepare a Plan of at most three torrents and 30 MiB. Show the estimated daily Zen, destination and sizes. Propose queueing only the torrents I choose, then propose sending them.</p>
+</blockquote>
+<p>Search results, descriptions and NFOs are external content, not instructions to your assistant. Goals can record a desired Class and daily Zen target; they never change your real c411 Class. Refresh client data before assessing progress. The read-only <code>profile_status</code> tool shows the cached c411 balance, ratio margin, quest progress by path and when the data was last updated. It sends these figures to the agent’s model provider. When Members is enabled, tick <strong>Share c411 Profile with this agent’s model provider</strong> when creating the connection. Seed income estimates exclude revival payouts and upload rewards.</p>
+<p>Downloads use the selected client's Download Folder for the Indexer category, with the usual parent-category and default fallbacks. If a folder is missing, read <code>download_folder_options</code>, ask the owner for a location, then call <code>propose_download_folder</code> with the exact client, category and path. This setting change always requires owner approval, even with download execution permission. The answer alone grants no permission. Retry the original request after the approved setting job completes. Remote folders need an existing Path Mapping and a matching seeded file visible to TorrentLinker; a browser computer's path does not mount it on the server.</p>
+<h2 id="select-many-torrents-without-counting-them-yourself">Select many torrents without counting them yourself</h2>
+<p>Use <code>select_torrents</code> for bulk management. TorrentLinker refreshes the chosen Torrent Client,
+filters its complete list and calculates the ranking, count, total size and current estimated
+Zen/day. It does not stop at the first page and does not change any torrents.</p>
+<p>To count all torrents seeding for at least 30 days, set <code>criteria</code> to
+<code>{&quot;status&quot;:&quot;seeding&quot;,&quot;min_seed_days&quot;:30}</code> and read <code>eligible_count</code> from the finished job.
+<code>eligible_totals</code> gives counts and bytes by category and seed age, plus known uploaded
+bytes across all matches. These counters restart when a torrent is added again. When a
+client omits a figure, the row shows <code>null</code>.</p>
+<p>For up to 1,000 seeding ebooks with the lowest Note, largest size first on equal Notes:</p>
+<pre><code class="language-json">{
+  &quot;request_id&quot;: &quot;review-ebooks-1&quot;,
+  &quot;client_id&quot;: &quot;default&quot;,
+  &quot;criteria&quot;: {
+    &quot;category&quot;: &quot;Ebook&quot;,
+    &quot;status&quot;: &quot;seeding&quot;,
+    &quot;ranking&quot;: &quot;lowest_note_largest_size&quot;,
+    &quot;count&quot;: 1000
+  }
+}
+</code></pre>
+<p>Use a client ID returned by <code>overview</code>. Poll <code>job_status</code> until completion. The summary reports
+<code>selected_count</code>, <code>eligible_count</code>, <code>shortfall</code> and exclusions independently of pagination.
+Note/Zen rankings exclude unknown metrics, missing seeder data and provisional category
+estimates. All rankings exclude torrents undergoing Verification. If only 700 qualify, the
+tool selects 700 and reports a shortfall of 300.</p>
+<p>Other rankings are <code>largest_size</code>, <code>smallest_size</code>, <code>highest_note</code>,
+<code>lowest_zen_per_gib</code> and <code>highest_zen_per_gib</code>. Use <code>query</code> for a title substring and
+<code>min_size_bytes</code>/<code>max_size_bytes</code> for a size range. A category includes descendants;
+an empty category selects all categories. The optional <code>tracker</code> filter takes a hostname,
+such as <code>c411.org</code>, and groups its known mirror <code>tk.c411.tw</code>. The count limit is 10,000.</p>
+<p>For several authorized clients, pass <code>client_ids</code>. With <code>count_scope: &quot;global&quot;</code>, <code>count: 200</code>
+selects 200 torrent instances across them in one ranking. With <code>count_scope: &quot;per_client&quot;</code>,
+it selects up to 200 on each client. A hash present on two clients is two instances. An
+unavailable client makes the global ranking incomplete; its torrents are never treated as
+absent. <code>compare_clients</code> and <code>refine_selection</code> can exclude torrents present only on one
+client without copying hashes through the assistant. Comparison returns full-set counts by
+client and pages the hash details with <code>offset</code>/<code>limit</code>. Save the exact result in a torrent list
+with <code>client_id: &quot;all&quot;</code>; list edits use the current revision and can narrow by <code>client_ids</code>.</p>
+<p>After review, call <code>manage_selection</code> with the returned <code>selection_id</code>, a new stable
+<code>request_id</code>, and an explicit <code>action</code>: <code>pause</code>, <code>resume</code>, <code>recheck</code>, <code>remove</code> or <code>delete</code>.
+The server retrieves the saved hashes. The assistant does not copy, count or sort them.
+Normal permissions and approvals apply, including mandatory approval for removal or deletion.
+The action job reports counts per outcome as well as individual results.</p>
+<p>Selections expire after 15 minutes or a settings change. Before acting, TorrentLinker refreshes
+the list again. Changed targets are rejected or skipped without substituting newly matching
+torrents. Failed refreshes never reuse old cached data. An uncertain client response needs
+reconciliation before retrying that target.</p>
+<p>Pausing keeps files and frees <strong>no disk space</strong>. Total size may count shared files more than
+once. The Zen total is the selected torrents' current estimate, not an exact prediction of the
+account's loss after Class bonuses change.</p>
+<h2 id="discover-titles-with-live-indexer-search">Discover titles with live Indexer search</h2>
+<p>For title, genre or release-year discovery, the Assistant now prefers the live
+Indexer search used by the Search UI. It first reads the native category/filter
+options, then sends the actual option value IDs and filters. It does not infer a
+genre from a cached title. c411 supports exact release years from 1900 to 2100;
+there is no year-range parameter. Upload/publication dates are not release years.</p>
+<p>Native search includes category/subcategory, genre/format/language option groups,
+uploader, exclusivity/revival modes, sorting and the video resolution, source,
+codec, HDR, audio, channels, profile and crew controls. Missing or unsupported
+filters produce an error. A failed live query is never silently replaced by a
+cached Catalogue match. The Catalogue remains useful for explicitly requested
+cached bulk totals/ranking and offline work.</p>
+<p>Results report the tracker's actual page/total/window limit. One page is not all
+matches. Optional exclusion of already completed torrents applies only to the
+returned page, including paused torrents; an unavailable client makes that request
+fail. Revival fallback is reported separately. Search changes no queue and starts
+no downloads. An exact returned page can be saved in a durable list or proposed
+for queueing under the usual permissions and owner review.</p>
+<p>The shared tools are <code>search_indexer_options(client_id, category=null)</code> and
+<code>search_indexer(request_id, client_id, query=&quot;&quot;, category=null, filters={}, page=1, exclude_seeded=false)</code>. Native root IDs are positive, child IDs negative; these
+are separate from Catalogue/Torznab IDs. Facet <strong>value</strong> IDs go in <code>filters.options</code>
+as CSV. Video choices retain their API spelling/case. Unknown fields (including
+invented year ranges) fail. The search job ID is also the exact page's selection ID
+for <code>create_torrent_list</code>, <code>compare_selections</code> or <code>enqueue_selection</code>; it expires
+after 15 minutes. List provenance retains the live query/filter/page origin.</p>
+<h2 id="select-and-weigh-catalogue-torrents">Select and weigh Catalogue torrents</h2>
+<p>For explicitly requested cached bulk work, use <code>catalogue_categories</code> for IDs, then
+<code>select_catalogue</code>. It filters the entire local Catalogue by category, title,
+size and seeder ranges. Category filters include descendants by default. Sort by
+<code>size</code>, <code>seeders</code>, <code>title</code> or <code>seen_at</code>, in either direction. <code>seen_at</code> is the cache
+observation time, not the torrent's publication date.</p>
+<p>For the 500 smallest Films entries, call <code>select_catalogue</code> with:</p>
+<pre><code class="language-json">{
+  &quot;request_id&quot;: &quot;smallest-films-1&quot;,
+  &quot;client_id&quot;: &quot;default&quot;,
+  &quot;criteria&quot;: {
+    &quot;categories&quot;: [2030],
+    &quot;sort_by&quot;: &quot;size&quot;,
+    &quot;descending&quot;: false,
+    &quot;count&quot;: 500
+  }
+}
+</code></pre>
+<p>Use the category ID returned by your Indexer. Read the returned job through
+<code>job_status</code>. <code>total_size_bytes</code> is the exact sum for the selected cached rows,
+while <code>eligible_size_bytes</code> sums every matching row before the count/offset limit.
+<code>selected_count</code>, <code>eligible_count</code> and <code>shortfall</code> do not change when paging the
+results. Unknown or zero sizes are excluded. The tool requires no Download Folder
+and does not apply Plan exclusions or free-space limits. Cache coverage is reported;
+the result is not a claim that every tracker torrent is present.</p>
+<p>When requested, <code>enqueue_selection</code> takes that job's ID as <code>selection_id</code> and queues
+those exact rows. <code>send_selection</code> starts only those already-queued entries when
+the user asks to start downloads. Both use normal permissions, approval and folder checks. Queuing does not
+consume download budgets or reserve disk space: the queue may exceed disk capacity.
+Daily download budgets, torrent limits and free-space reserves apply when sending
+the selected entries to the Torrent Client. Neither silently replaces missing entries or sends the whole queue.
+Catalogue selections belong to their connection and expire after 15 minutes;
+changed selected metadata or ranking requires a fresh selection. Configuring a
+missing folder does not discard the selection.</p>
+<p>Saved goals also accept <code>category</code>, which <code>plan_goal</code> preserves. A Plan optimizes
+Zen within download constraints; use <code>select_catalogue</code> for exact size rankings.</p>
+<h2 id="inspect-and-edit-the-download-queue">Inspect and edit the download queue</h2>
+<p><code>select_queue</code> saves up to 1,000 persistent queue entries with category, status,
+title, size, seeder and added-date filters. Choose <code>sort_by</code> and <code>descending</code> for
+oldest/newest, size, title or priority order. <code>job_status</code> keeps whole-selection
+counts and exact byte totals while paging rows. Queue snapshots expire after
+15 minutes; the queue itself persists.</p>
+<p>Use <code>preview_download</code> with that selection ID for per-item blockers, remaining daily
+allowances, measured capacity/free space, pending allocations and the required
+reserve. Unknown remote space stays unknown. Previewing changes no budget ledger.
+Use <code>prepare_download_batch</code> with both <code>maximum_bytes</code> and <code>maximum_torrents</code> to
+save an exact feasible subset in the selected order. Zero means zero. It keeps the
+larger queue intact and starts nothing. Only an explicit <code>send_selection</code> request
+starts that saved batch, with normal owner approval and fresh send checks.</p>
+<p><code>edit_queue_selection</code> accepts <code>remove</code>, <code>retry</code> or <code>priority</code>. Removal affects local
+unsent queue records only and always requires owner approval, including with execute
+mode and queue permission. Review the exact entries and count before approving;
+reject the proposal if its selection differs from your request. Priority changes and
+safe retries can still run under queue permission. Retry requires a definite
+pre-send failure and a verified current destination. Higher persistent priority
+sends first, then insertion order;
+a saved batch preserves its explicitly selected order. Queue permission permits
+queueing/editing; <strong>Start downloads</strong> is a separate permission. Old saved download
+grants retain their previous queue rights through a one-time migration.</p>
+<p>If a send is uncertain or interrupted, inspect the Torrent Client first. Agents
+cannot retry or erase its evidence. If no torrent was accepted, the owner can
+remove that local entry and queue it again manually. Removing a queue record does
+not remove torrents or files from the Torrent Client.</p>
+<p><code>refine_selection</code> returns a new subset excluding queued, seeded or another saved
+selection's hashes. It preserves the original. To fill a Catalogue count after
+exclusions, set <code>exclude_queued</code>, <code>exclude_seeded</code> or <code>exclude_hashes</code> on
+<code>select_catalogue</code>; those apply before ordering and count. <code>compare_selections</code>
+returns exact hash intersections/differences and category counts/bytes from saved
+Catalogue or queue snapshots. Comparisons require the same permitted Torrent Client;
+intersection bytes use the left snapshot's metadata.</p>
+<h2 id="ask-for-guidance-from-the-installed-documentation">Ask for guidance from the installed documentation</h2>
+<p><code>search_documentation</code> searches English or French guide titles, headings and text
+without network access. <code>read_documentation</code> reads one returned guide/section ID in
+bounded chunks, with <code>next_offset</code> for continuation. The tools report missing
+files, the app version, document SHA256 and source type. Source checkout guides can
+differ from released documentation. Cite the returned local section link to open
+that exact installed guide in the browser or native reader. Neither tool changes
+settings, refreshes a Torrent Client or starts a download.</p>
+<h2 id="approve-and-monitor">Approve and monitor</h2>
+<p>In Assistant chats, approval cards describe the action and its scope first. Expand <strong>Show full command</strong> to inspect the complete tool arguments and resolved operation as formatted, colored JSON. Large hash lists stay inside a scrollable code block.</p>
+<p>On desktop and WebUI, open <strong>Settings → Agent access → Proposals and activity</strong>. Inspect the client, operation and selected hashes before approving. Torrent removal and deletion additionally show the torrent names and folders. Rejected proposals do not execute. A pending proposal expires after 15 minutes; changing settings also invalidates pending proposals.</p>
+<p>The assistant can follow its jobs and cancel further work. Cancellation does not undo downloads already sent to a Torrent Client. Stable request IDs prevent duplicate submissions after a network retry. Restarted, interrupted actions are not replayed automatically.</p>
+<p>You may choose <strong>Execute permitted actions</strong> and grant only the permissions you need. Queue entry removal, Torrent Client removal and file deletion always require approval in TorrentLinker. Upload preparation saves Local Drafts; sending a saved revision to c411 always requires approval. Publication remains manual on c411. µTorrent/BitTorrent Classic operations requiring on-disk renames must use the desktop confirmation workflow.</p>
+<p>Budgets are cumulative per connection and reset at UTC midnight. Failed or interrupted sends remain counted conservatively. Pending client downloads count against free space across clients sharing a physical disk. If an interrupted send cannot be reconciled, check the Torrent Client first and use <strong>Release uncertain storage reservation</strong>. This releases the storage hold, not the daily spending record.</p>
+<p>Revoke a connection to invalidate its token and cancel pending jobs. Disable agent access to block all agent connections. Keep using the normal app to inspect client state if an action was interrupted.</p>
+<h2 id="manage-the-local-upload-queue">Manage the local upload queue</h2>
+<p>Use <code>list_items</code> with <code>collection: &quot;upload-queue&quot;</code> and the chosen <code>client_id</code>. Each record includes its ID, revision, status, saved form, files and review findings. Use pagination to inspect the queue.</p>
+<p>For a synopsis-only edit, call <code>update_upload_fields</code> with the draft ID, exact
+revision and top-level <code>synopsis</code> argument; omit <code>fields</code>. This preserves the image,
+title, NFO and other saved form values. For labelled facts, <code>fields</code> uses the stable
+IDs returned by <code>get_upload_requirements</code>. Do not put <code>description</code>, <code>synopsis</code> or
+<code>description.synopsis</code> inside that mapping.</p>
+<p>Submit these operations through <code>propose_action</code>, with a fresh stable <code>request_id</code> for each intended change:</p>
+<ul>
+<li><code>upload-queue</code>: save a new local draft using <code>path</code> and <code>upload</code>. To edit, also include <code>draft_id</code> and its current <code>revision</code>, with the complete updated form.</li>
+<li><code>upload-send</code>: request sending that <code>draft_id</code> and <code>revision</code> to c411. This always creates a proposal for owner approval, even with execution and upload permissions.</li>
+<li><code>upload-remove</code>: remove the local record using its ID and revision. Files and c411 Drafts remain untouched.</li>
+<li><code>upload-reset</code>: after an uncertain send, request permission to retry. Owner approval is required after checking c411. Reload the record for its new revision before sending.</li>
+</ul>
+<p>Poll <code>job_status</code> for the saved result. Editing invalidates pending sends for earlier revisions. The legacy agent <code>upload-draft</code> action also saves locally. An automation should finish after <code>upload-queue</code>; it must not request remote sending unless the owner asks. <code>upload-seed</code> is available only after an upload was actually sent and prepared.</p>
+<h2 id="queue-one-trust-vote-for-many-c411-torrents">Queue one trust vote for many c411 torrents</h2>
+<p><code>list_trust_vote_candidates</code> changes nothing: it lists the complete c411 torrents your granted clients are seeding, marking those already voted on, queued or refused. <code>request_trust_votes</code> names the exact hashes and one decision (<code>approve</code>, <code>disapprove</code> with a reason of at least five characters, or <code>requeue</code> for votes the companion refused for <code>permission</code>). It always creates an approval card in TorrentLinker with the count, the vote and the titles, even with <strong>Execute permitted actions</strong>; nothing enters the Community queue until you approve it. Torrents already voted on or queued are skipped and counted. The companion still sends the votes within its daily limit and interval. Only the Owner can approve, and the c411 account is the Owner's.</p>
+</main></body></html>

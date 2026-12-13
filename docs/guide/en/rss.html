@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RSS subscriptions · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="rss-subscriptions">RSS subscriptions</h1>
+<h2 id="create-your-first-subscription">Create your first subscription</h2>
+<ol>
+<li>Open <strong>RSS → New subscription</strong> and give the subscription a name you will recognize.</li>
+<li>Enter a title or search phrase and choose categories. Start with a narrow query so the preview is easy to inspect.</li>
+<li>Set any required size, seeder or quality criteria under <strong>What you accept</strong>.</li>
+<li>Choose <strong>Notify me</strong> for the first run. This lets you inspect matches before authorizing downloads.</li>
+<li>Read the preview count and titles, then click <strong>Save</strong>.</li>
+<li>Open the subscription's inbox and inspect a matching release. Once the rule behaves as intended, edit it to use the queue or automatic downloads if needed.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What happens after a match</th>
+<th>Your next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Notify me</td>
+<td>The release appears for review</td>
+<td>Inspect it and decide what to queue</td>
+</tr>
+<tr>
+<td>Add to queue</td>
+<td>The release enters TorrentLinker's queue</td>
+<td>Review the destination and start the queue</td>
+</tr>
+<tr>
+<td>Download automatically</td>
+<td>The rule may start permitted downloads</td>
+<td>Configure the client, folder, limits and allowed hours first</td>
+</tr>
+</tbody>
+</table>
+<p>The editor shows hours in your local time. A new rule normally starts with future discoveries; <strong>Include currently available releases</strong> also considers the releases available at activation. Review that checkbox before saving.</p>
+<p>Open <strong>RSS</strong> under Search to follow named c411 release feeds. Search also has a <strong>Subscribe to RSS</strong> button. The editor previews the feed itself. The same definition must have a successful preview within 15 minutes when creating a subscription or changing its source filters, and saving runs it for you. The configured c411 API key is reused; do not paste a private RSS URL or key into a subscription.</p>
+<p>The editor's <strong>Source</strong> lists every configured Indexer. c411 can be followed without a title; an imported or hand-added Indexer has no feed, so it is polled by query and the title is required. Releases it lists are fetched through that Indexer, within its limits. Each subscription follows words in the title and one or more categories, chosen by name from the indexer's category list. Categories use Torznab IDs, which differ from native Search IDs. Some native subcategories share a Torznab ID, so RSS cannot distinguish 3D objects, characters and packs through the category filter. Native Search filters such as uploader, year and category options are not copied into RSS. An ID the app has no name for stays on the subscription and shows as <code>#ID</code>.</p>
+<h2 id="the-subscription-editor">The subscription editor</h2>
+<p><strong>New subscription</strong> (or the ＋ in the sidebar, or <strong>Subscribe to RSS</strong> in Search) opens one editor with four parts:</p>
+<ul>
+<li><strong>What to follow.</strong> Name, words the title must contain, and categories.</li>
+<li><strong>What you accept.</strong> Minimum and maximum size in MiB or GiB, and minimum seeders. Quality, codec, audio and subtitles are chips: click a value to prefer it, click again to require it, click again to avoid it. Preferred values show their rank, and a right-click moves one higher or lower. Type a value in <strong>Add…</strong> if the source uses one the editor does not list yet; after a preview the chips also offer the values the source really returns. <strong>More criteria</strong> holds format, bitrate, platform and license. <strong>What matters most</strong> is the ranking order, including seeders and smaller size.</li>
+<li><strong>What happens.</strong> Three cards: <strong>Notify me</strong> (review only), <strong>Add to queue</strong> and <strong>Download automatically</strong>. The client and folder appear for the last two. Daily size, torrents per day, disk to keep free and the allowed hours appear only for automatic downloads. Hours are shown and edited in your local time (Any time, Night only, or a grid of hours) and stored as UTC.</li>
+<li><strong>How often.</strong> Collapsed: how often to check, how long to wait for better releases, and the two checkboxes for current releases and replacing pending matches.</li>
+</ul>
+<p>A strip under the editor shows &quot;Would match now: 3 of 87 releases&quot; with the first titles. It asks the source when you change the title or categories, and judges the fetched releases again, without a new request, when you change anything else. Saving a new subscription, or one whose title or categories changed, runs a fresh preview first, so there is no separate Preview step. <strong>Advanced: full definition</strong> shows the complete rule, including anything an assistant or agent set that the controls do not show.</p>
+<p>The sidebar lists each subscription with its mode and unread count, and marks paused ones. The page header shows when it was last updated, one main button (<strong>Refresh now</strong>, or <strong>New subscription</strong> under All feeds) and a <strong>⋯</strong> menu with Edit, Pause or Resume, Process rules, Decisions, Delete, Compare clients and Saved selections. Selecting rows brings up Mark read, Save, Dismiss, Save selection and Add to queue. All feeds combines overlapping subscriptions by exact torrent infohash. Filter the inbox by unread, saved, in-client or queued releases. Select rows to mark them read, save or dismiss them, retain a durable selection, compare Torrent Clients, or add them to the app queue. Open a release to use the existing metadata preview. Discovery time is local first observation; publication time comes from the source and can be older or out of order.</p>
+<p><img src="/guide/images/en/book-follow.png" alt="Searching for a book by title in the Open Library catalogue" /></p>
+<p>Feeds refresh every 30 minutes by default, without an LLM. You can refresh, pause, edit or delete them. Updates read up to three overlapping pages of 100 rows and stop on repeated page fingerprints. Coverage always remains limited. A short or repeated page does not prove complete tracker history or a gap-free update. Last success, errors and the coverage reason remain visible. An activation baselines all rows currently accessible. Rules act only on subsequently discovered rows unless you explicitly select <strong>Include currently available releases</strong>.</p>
+<p><img src="/guide/images/en/rss-editor.png" alt="RSS subscription editor with category filters and its Save action" /></p>
+<h2 id="rule-modes">Rule modes</h2>
+<ul>
+<li><strong>Review only</strong> discovers releases for you to inspect.</li>
+<li><strong>App queue only</strong> persists matching releases in TorrentLinker. It never contacts a Torrent Client or downloads a <code>.torrent</code> file. Compare clients explicitly first so the rule has a recent cached inventory. An unavailable or stale inventory blocks decisions. The queue can exceed available disk space or daily download limits.</li>
+<li><strong>Automatic downloads</strong> uses the same queue and dispatches through the existing download permission, daily-byte, daily-torrent and disk-reserve checks. Choose the target Torrent Client and one of its configured Download Folders. A rule changes no global folder. Choose allowed hours in your local time and explicitly authorize automatic downloads in the editor. An assistant request always needs owner approval to enable or edit this mode. The queue waits when limits or the schedule prevent a start. Failed or uncertain sends require review; the scheduler does not retry uncertain downloads.</li>
+</ul>
+<p>Pending entries retain their subscription, mode, work identity and selection reason in their origin. Rule decisions explain baselines, missing metadata, duplicates, waiting, alternatives and queue outcomes. Budget checks occur when a download starts, not when a wish is added to the queue.</p>
+<h2 id="release-preferences">Release preferences</h2>
+<p>Size range and maximum size, minimum seeders, and <code>required</code> or <code>excluded</code> metadata are hard constraints. <code>preferred</code> values rank acceptable releases in their listed order. Reorder <code>priorities</code> to change which preference wins first. <code>prefer_small</code> ranks size in the size priority position. No title similarity establishes work identity. A verified film or episode identifier, or a verified namespace and work identifier for another content kind, is needed for automatic selection. Unknown identity stays visible and blocks rules; you can still review and queue a release manually.</p>
+<p>Add <code>seeders</code> to <code>priorities</code> to prefer releases with more seeders. Its position decides whether availability outweighs quality, codec or size. Unknown seeder counts rank after known counts. This preference is separate from the hard <code>min_seeders</code> requirement.</p>
+<p>Supported metadata keys are <code>quality</code>, <code>codec</code>, <code>audio</code>, <code>subtitles</code>, <code>format</code>, <code>bitrate</code>, <code>platform</code> and <code>license</code>. Only structured source facts count. A title token, description, NFO claim or general language label is not proof of a required audio or subtitle language. The setting <strong>Trust release names</strong> (<code>trust_names</code> in the ReleaseScore preferences, off by default) changes this for <code>quality</code>, <code>codec</code>, <code>audio</code> and <code>subtitles</code>. When it is on and the source gives no value, the resolution, source, codec and language in the release name count, and the preview marks them as read from the name. A structured value always wins over the name. The name never gives work identity. Missing required metadata blocks rules. Preferred metadata can be unknown and is ranked after known preferred values. Category-specific requirements such as music format, ebook format or 3D platform are available in the rule definition, but remain blocked when the source does not supply verified values.</p>
+<p>For example, this accepts 1080p or 720p, prefers 1080p and HEVC, permits H264, excludes CAM and AV1, and requires verified French audio:</p>
+<pre><code class="language-json">{
+  &quot;min_size&quot;: 0,
+  &quot;max_size&quot;: 8000000000,
+  &quot;min_seeders&quot;: 3,
+  &quot;required&quot;: {&quot;quality&quot;: [&quot;1080p&quot;, &quot;720p&quot;], &quot;codec&quot;: [&quot;HEVC&quot;, &quot;H264&quot;], &quot;audio&quot;: [&quot;fr&quot;]},
+  &quot;excluded&quot;: {&quot;quality&quot;: [&quot;CAM&quot;], &quot;codec&quot;: [&quot;AV1&quot;]},
+  &quot;preferred&quot;: {&quot;quality&quot;: [&quot;1080p&quot;, &quot;720p&quot;], &quot;codec&quot;: [&quot;HEVC&quot;, &quot;H264&quot;]},
+  &quot;priorities&quot;: [&quot;quality&quot;, &quot;codec&quot;, &quot;audio&quot;, &quot;subtitles&quot;, &quot;size&quot;],
+  &quot;prefer_small&quot;: true
+}
+</code></pre>
+<p>Each preview reports exclusions, unknown fields, deterministic ranks and the work identifier. A zero-minute wait chooses the first eligible observed release. A longer wait collects alternatives before selecting the best eligible release for that work. Exact infohash deduplication is separate from work grouping. Comparisons recognize exact hashes across configured enabled clients and retain verified work identifiers independently of inbox visibility. A bounded metadata lookup can identify existing client releases. Unresolved client or app-queue work identities block automatic selection until comparison is complete; no title similarity is used to fill that gap. Manual review and queue actions remain available.</p>
+<p><strong>Replace better matches while still pending</strong> can replace a rule's own pending queue entry. Claiming an entry for dispatch is atomic. A started, sent, failed or uncertain entry is never silently upgraded or replaced. These rules do not upgrade existing downloads.</p>
+<p>Preferred fields omitted from <code>priorities</code> are appended in their declared order, so a format or platform preference is never silently ignored. The same applies to <code>size</code> when <code>prefer_small</code> is enabled.</p>
+<h2 id="follow-a-title-artist-or-author">Follow a title, artist or author</h2>
+<p>As the Owner, open <strong>RSS → Follows</strong>. The tabs filter the list by content type. Use the sidebar to see which releases need review. Start a film or series follow from its page in <strong>Media</strong>. For the other types, choose <strong>Follow…</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>How to start a follow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Music</td>
+<td>Choose <strong>Artist</strong> or <strong>Album</strong>, search MusicBrainz by name and select a result. For an artist, choose the album types and whether to include existing albums.</td>
+</tr>
+<tr>
+<td>Books</td>
+<td>Choose <strong>Book</strong> or <strong>Author</strong> and search the installed offline Open Library catalogue. Select a result and rank the formats you want. To enter a book's ISBN, open <strong>Advanced</strong>.</td>
+</tr>
+<tr>
+<td>Comics</td>
+<td>Enter a ComicVine volume ID or URL. Choose whether to include issues already published.</td>
+</tr>
+<tr>
+<td>XXX</td>
+<td>With adult content enabled, enter a StashDB or TPDB ID. You can supply a title and studio if the service is unavailable.</td>
+</tr>
+</tbody>
+</table>
+<p>Open <strong>⋯ → Edit…</strong> on a row to change its library, automatic download setting or delay. A release waiting for review has <strong>Approve</strong> and <strong>Ignore</strong> buttons. Ignoring a release keeps its follow active. A comic or adult release matched only by title always needs approval.</p>
+<p>With an enabled SABnzbd or NZBGet client, follows also search the configured Newznab Indexers. For music and books, the Indexer must supply a MusicBrainz release-group ID or an ISBN. Comics and adult follows use their existing ComicVine, StashDB and TPDB matching rules. Title-only candidates still need review. A follow sends an NZB to the first enabled Usenet client and tracks the job there.</p>
+<p>If the client loses its reply, the follow keeps its daily reservation and holds all NZBs and torrents for the same film, episode, album or other followed target. Other targets can still download. Check the client’s queue and history before sending it again from Search.</p>
+<h3 id="when-a-followed-download-stalls">When a followed download stalls</h3>
+<p>For a film or series, <strong>Try another release</strong> lets a follow resume searching after a confirmed download failure. In the web <strong>Follows</strong> header, <strong>No progress for</strong> sets the shared stall threshold in hours, from 1 to 720. The default is 72. The row shows the reason for a failure. A release carrying a dangerous executable beside the media can be blocked across follows. Removing its torrent from the client preserves its data. An uncertain send still waits for review.</p>
+<h2 id="assistant-and-mcp">Assistant and MCP</h2>
+<p>Use <code>list_feeds</code>, <code>preview_feed</code>, <code>refresh_feed</code>, <code>feed_inbox</code> and <code>compare_feed_clients</code> to inspect discovery and clients. <code>select_feed_items</code> saves an exact durable selection; <code>get_feed_selections</code> recovers its ID after context loss. <code>process_feed_action</code> handles subscription save/edit/pause/delete, mark actions, rule evaluation and enqueueing a saved selection through existing owner permissions. Supply stable request IDs for mutations. Native search filters are not RSS parameters. Automatic polling and dispatch do not call an LLM.</p>
+</main></body></html>

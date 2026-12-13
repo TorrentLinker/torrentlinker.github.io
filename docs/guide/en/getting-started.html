@@ -1,0 +1,281 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install and configure · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="install-and-configure">Install and configure</h1>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/fr/demarrage.html">Français</a></p>
+<p><a href="#installation">Installation</a> · <a href="#set-up">Set up</a> · <a href="#your-torrent-client-in-docker-on-a-nas-or-on-another-computer">Your torrent client in Docker, on a NAS or on another computer</a> · <a href="#proxy">Proxy</a> · <a href="#finding-your-way-around">Finding your way around</a></p>
+<p>Start with one Torrent Client and one folder. Once a small example works, add more folders or clients.</p>
+<h2 id="installation">Installation</h2>
+<p>Download the Windows or Linux file from the <a href="https://github.com/TorrentLinker/TorrentLinker/releases/latest">latest release</a>. On Windows, run <code>TorrentLinker.exe</code>. On Linux, allow execution in the AppImage file properties, then open it.</p>
+<p>If text is missing, quit TorrentLinker. Right-click its entry in the applications menu and choose <strong>Start with software rendering</strong>. If you open the AppImage directly or have an older launcher, use your menu editor to create a shortcut with the command below. Replace the quoted path with the location of your AppImage. This shortcut also works with beta 49.</p>
+<pre><code class="language-text">env QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu &quot;/path/to/TorrentLinker-x86_64.AppImage&quot;
+</code></pre>
+<p>Compare the <a href="/guide/en/clients.html#client-compatibility">client compatibility table</a> if you need partial Reseeds or preview while downloading.</p>
+<h2 id="what-you-need">What you need</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Where to get it</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Torrent Client address and login</td>
+<td>Your client's Web UI or seedbox provider</td>
+<td>Listing torrents and starting downloads or Reseeds</td>
+</tr>
+<tr>
+<td>Indexer URL and API key</td>
+<td>Your c411 account</td>
+<td>Searching and fetching torrent metadata</td>
+</tr>
+<tr>
+<td>Access to your existing files</td>
+<td>A local folder or a mounted share</td>
+<td>Library scans, Reseeds, Media and Upload preparation</td>
+</tr>
+<tr>
+<td>A writable Download Folder</td>
+<td>A disk visible to TorrentLinker and the Torrent Client</td>
+<td>New downloads and Plans</td>
+</tr>
+<tr>
+<td>Announce URL</td>
+<td>Your tracker account</td>
+<td>Creating Uploads; you can leave it unset for initial setup</td>
+</tr>
+</tbody>
+</table>
+<p>In the Web UI, “local” means the computer running the TorrentLinker server. Choosing a folder does not upload files from your browser's computer.</p>
+<h2 id="first-successful-setup">First successful setup</h2>
+<ol>
+<li>Open <strong>Settings → Connections</strong>. Select the Torrent Client type and enter its address and login. Click <strong>Test connection</strong>, then <strong>Save</strong>.</li>
+<li>In the Indexer card, enter the URL and API key. Click <strong>Test Indexer</strong>, then click <strong>Save</strong>. A successful torrent-client test does not test the Indexer.</li>
+<li>Open <strong>Settings → Download Folders</strong>. Set a default destination for the selected client. Add category overrides only if you need separate destinations.</li>
+<li>Open <strong>Settings → Library Folders</strong> and add one folder containing files you already own. Choose the Content Kind that matches those files.</li>
+<li>If the two applications see different paths to the same files, configure <strong>Settings → Client Paths</strong> using the examples below.</li>
+<li>Open <strong>Torrents</strong> to check the selected connection. Open <strong>Library</strong> and scan the folder. You should see Local Items; scanning alone does not start a download.</li>
+</ol>
+<p><img src="/guide/images/en/settings-connections.png" alt="Current Connections settings for a Torrent Client" /></p>
+<p>Use the section’s <strong>Save</strong> button after editing. ReleaseScore has its own <strong>Save ReleaseScore</strong> button. Switching sections preserves a draft, but does not save it. After saving, check the status message. A saved secret may appear as an empty field marked <strong>Saved; leave blank to keep</strong>; do not re-enter it merely because it is hidden.</p>
+<h2 id="which-settings-page-do-i-need">Which settings page do I need?</h2>
+<table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Open</th>
+<th>Check before leaving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connect or test a Torrent Client or Indexer</td>
+<td>Connections</td>
+<td>The relevant connection test succeeds and changes are saved</td>
+</tr>
+<tr>
+<td>Add a second NAS or seedbox</td>
+<td>Clients</td>
+<td>Give it a distinct name, then select it before editing its folders</td>
+</tr>
+<tr>
+<td>Find existing files</td>
+<td>Library Folders</td>
+<td>The folder is readable by the app or server</td>
+</tr>
+<tr>
+<td>Choose where new files go</td>
+<td>Download Folders</td>
+<td>The destination is writable and belongs to the intended client</td>
+</tr>
+<tr>
+<td>Translate a host path into a Docker/NAS path</td>
+<td>Client Paths</td>
+<td>Both paths refer to the same files</td>
+</tr>
+<tr>
+<td>Tune video preferences and equipment</td>
+<td>ReleaseScore</td>
+<td>Profiles, equipment and the score Media's tracker rows require</td>
+</tr>
+<tr>
+<td>Set seed hours, disk reserve and Zen assumptions</td>
+<td>Zen</td>
+<td>These are estimates used by Plans, not tracker account changes</td>
+</tr>
+<tr>
+<td>Set up a model for chat</td>
+<td>Assistant</td>
+<td>Test the selected provider before starting a conversation</td>
+</tr>
+<tr>
+<td>Pair the browser extension</td>
+<td>Companion</td>
+<td>The paired status appears after following the connection steps</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/guide/images/en/settings-downloads.png" alt="Download Folder settings for the selected client" /></p>
+<p>A Library Folder describes files you already have. A Download Folder is a destination for new files. A Path Mapping translates a path; it does not copy, mount or synchronize files.</p>
+<h2 id="set-up">Set up</h2>
+<p>On first launch, or when no Indexer API key is saved, a welcome message opens connection settings. Automatic loading waits for setup. Saving the key starts loading your data without a restart. Cancelling or saving without a key leaves the app idle with a link back to Settings.</p>
+<p>Choose the connection method for your Torrent Client:</p>
+<table>
+<thead>
+<tr>
+<th>Torrent Client</th>
+<th>Enable or obtain</th>
+<th>Enter in Connections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>qBittorrent</td>
+<td><strong>Tools → Options → Web UI</strong></td>
+<td>Web UI address and its username/password, or its supported API key</td>
+</tr>
+<tr>
+<td>Transmission</td>
+<td>Remote access in the client preferences</td>
+<td>Remote address and the configured login</td>
+</tr>
+<tr>
+<td>Deluge</td>
+<td>Its Web UI connected to the daemon; enable the Label plugin</td>
+<td>Web UI address and password</td>
+</tr>
+<tr>
+<td>rTorrent</td>
+<td>The XML-RPC or SCGI endpoint from your installation/provider</td>
+<td>Endpoint such as <code>/RPC2</code>, or <code>scgi://host:port</code>, and any required credentials</td>
+</tr>
+<tr>
+<td>µTorrent Classic / BitTorrent Classic</td>
+<td><strong>Preferences → Advanced → Web UI</strong></td>
+<td>Web UI address, username and password</td>
+</tr>
+</tbody>
+</table>
+<p>These are the client's remote-control credentials, not your tracker login. BitTorrent Web is a different application. Client-specific Reseed limitations and file-layout choices are covered in <a href="/guide/en/torrents.html">Torrent management</a> and <a href="/guide/en/library.html">Library and reseeding</a>.</p>
+<h2 id="your-torrent-client-in-docker-on-a-nas-or-on-another-computer">Your torrent client in Docker, on a NAS or on another computer</h2>
+<p><img src="/guide/images/en/settings-paths.png" alt="Current Client Paths settings" /></p>
+<p>The client then sees your folders under other paths than this computer does. For example, a Docker container sees <code>/data</code>, while this computer reaches the same files as <code>/mnt/nas</code> or <code>Z:\</code>. TorrentLinker needs to know the correspondence to find the client's torrents in your folders, to Reseed, and to send a Plan's downloads where the client can write them.</p>
+<p>In <strong>Settings → Client Paths</strong>:</p>
+<ol>
+<li>Make sure the mounted folder is accessible on the TorrentLinker host. A mapping cannot create a mount.</li>
+<li>Enter <strong>Folder on the TorrentLinker host</strong>, for example <code>/mnt/nas/media</code>.</li>
+<li>Enter <strong>Torrent Client path</strong>, for example <code>/data</code>. This must be the path the client sees for those same files.</li>
+<li>Click <strong>Test mapping</strong> and read the result. Fix unreachable paths before proceeding.</li>
+<li>Click <strong>Save folder</strong>. Repeat for another mount if needed.</li>
+</ol>
+<p><strong>Detect mappings</strong> can suggest paths by comparing existing client files with mounted files. Choose a suggestion, test it, then save. If no match is found, enter the two paths yourself. One mapping covers everything below it; the longest matching path wins. Typical cases:</p>
+<table>
+<thead>
+<tr>
+<th>Setup</th>
+<th>On this computer</th>
+<th>In the client</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker on this computer, volume <code>-v /srv/media:/data</code></td>
+<td><code>/srv/media</code></td>
+<td><code>/data</code></td>
+</tr>
+<tr>
+<td>Client on a NAS, share mounted on Linux</td>
+<td><code>/mnt/nas/media</code></td>
+<td><code>/volume1/media</code></td>
+</tr>
+<tr>
+<td>Client on a NAS, share mapped as a Windows drive</td>
+<td><code>Z:\</code></td>
+<td><code>/volume1/media</code></td>
+</tr>
+<tr>
+<td>Docker on a NAS, share mounted here</td>
+<td><code>/mnt/nas/media</code></td>
+<td><code>/data</code></td>
+</tr>
+</tbody>
+</table>
+<p>Detection and checks only talk to your torrent client.</p>
+<p>On Windows, a mapped drive such as <code>Y:\</code> can appear in the queue as its full network path, such as <code>\\nas\share\</code>. If Transmission in Docker rejects a download with &quot;download directory path is not absolute&quot;, compare the queue's Download Folder with <strong>On this computer</strong> in Client Paths. In versions through beta.27, use that same full network path on the local side. Keep the container's Linux path, such as <code>/downloads/complete</code>, on the client side. Listing existing torrents confirms the connection but does not prove that a new download's destination is translated correctly.</p>
+<h2 id="coming-from-sonarr-or-radarr">Coming from Sonarr or Radarr</h2>
+<p>With two disks and one Transmission instance, use one Transmission connection in TorrentLinker. Mount both disks in the TorrentLinker container and set <code>TL_STORAGE_ROOTS=/data/extdrivemovies:/data/extdrive</code> to allow both roots. In <strong>Settings → Client Paths</strong>, enter one row for each shared mount:</p>
+<table>
+<thead>
+<tr>
+<th>In TorrentLinker</th>
+<th>In Transmission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/data/extdrivemovies</code></td>
+<td><code>/extdrivemovies</code></td>
+</tr>
+<tr>
+<td><code>/data/extdrive</code></td>
+<td><code>/extdrive</code></td>
+</tr>
+</tbody>
+</table>
+<p>For example, Transmission seeds a file under <code>/extdrivemovies/transmission/complete/radarr</code>. With the first mapping, TorrentLinker can read that same file under <code>/data/extdrivemovies/transmission/complete/radarr</code>. A hardlink made by Radarr can give the file a second name under <code>/data/extdrivemovies/Movies</code>. Keep both directory entries. Mapping the completed-download folder directly to <code>Movies</code> would send TorrentLinker looking for the release under the wrong name.</p>
+<p>Add the five library directories individually in <strong>Settings → Library Folders</strong>. On the first disk, add <code>Movies</code> as films. On the second disk, add <code>Kids animes</code> as films and <code>Kids TV Show</code>, <code>Manga animes</code> and <code>TV Shows</code> as series. Those last three can all receive imports from the same Transmission category folder, <code>/extdrive/transmission/complete/tv-sonarr</code>. One mapping covers them all.</p>
+<p>While Sonarr or Radarr still manages these files, leave Organisation roles unset on its library and download folders. In particular, assigning a completed-download folder as a Provenance can let Auto start organising the next completed torrent.</p>
+<h2 id="proxy">Proxy</h2>
+<p>To reach the internet through a proxy, enter it in <strong>Settings → Connections → Proxy</strong>: <code>http://host:port</code>, <code>https://…</code>, <code>socks5://host:port</code>, or <code>socks5h://…</code> to resolve names through the proxy too, with a username and password if it needs them (the password stays in the system keyring). Every connection to c411, TMDb, the Zen Lab snapshot, images and the speed test then goes through it. Your torrent client is reached directly, as it usually runs on this computer or your network, unless you tick <strong>Also for the torrent client</strong>. <strong>Test proxy</strong> shows the address c411 sees. A new proxy applies as soon as you save.</p>
+<h2 id="finding-your-way-around">Finding your way around</h2>
+<p>On a small screen, resize the window to fit. The workspace scrolls when its contents no longer fit, while navigation stays visible. Use its scrollbars to reach controls on the right or at the bottom.</p>
+<p>Use the main navigation to open <strong>Search</strong>, <strong>Torrents</strong>, <strong>Library</strong>, <strong>Upload</strong>, <strong>RSS</strong>, <strong>Media</strong>, <strong>Zen</strong>, <strong>Assistant</strong>, <strong>Activity</strong>, <strong>Documentation</strong> or <strong>Settings</strong>. On narrow screens, <strong>Navigation</strong> opens or collapses that menu.</p>
+<p>In a torrent list, click a sortable column heading to change the order. Use the search and category filters to reduce a large list before selecting rows. Check the target client before queueing or sending work.</p>
+<p>Use <strong>Tab</strong> to move between controls and <strong>Enter</strong> to activate the focused button. In the browser, its zoom controls enlarge the interface. Desktop sizing is under <strong>Settings → General</strong>. Start with a normal zoom level when learning a screen, then adjust it for comfortable reading.</p>
+<h2 id="what-the-app-tells-you">What the app tells you</h2>
+<p>Every action answers with a toast, and a button shows it is busy while it works. Known server errors appear as alerts in your language. A header bar holds navigation on a computer, a drawer on a phone. Media tracker rows say why they are empty, and <strong>Activity</strong> describes jobs in plain words.</p>
+<h2 id="if-setup-does-not-work">If setup does not work</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to check next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Torrent Client connection fails</td>
+<td>Open the same Web UI address from the TorrentLinker host; check its port and login</td>
+</tr>
+<tr>
+<td>Torrents appear but files are missing</td>
+<td>Check the mount and Client Paths; an API connection alone does not give file access</td>
+</tr>
+<tr>
+<td>Plan has no destination</td>
+<td>Choose the correct client and configure its default or category Download Folder</td>
+</tr>
+<tr>
+<td>Library scan finds no items</td>
+<td>Check the folder, Content Kind and scan grouping; try one small folder first</td>
+</tr>
+<tr>
+<td>A saved password field looks empty</td>
+<td>Look for the saved-secret hint before replacing the value</td>
+</tr>
+<tr>
+<td>A setting seems unchanged</td>
+<td>Save the section and read the result message; changing pages does not save</td>
+</tr>
+</tbody>
+</table>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/fr/demarrage.html">Français</a></p>
+<h3 id="appimage-glx-startup-failure">AppImage GLX startup failure</h3>
+<p>On systems with newer Mesa drivers, older AppImages can bundle a <code>libstdc++.so.6</code> that is too old for the system drivers. Startup fails with <code>Could not initialize GLX</code>. On Ubuntu x86_64, this workaround uses the system libraries for one launch:</p>
+<pre><code class="language-sh">LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6:/usr/lib/x86_64-linux-gnu/libgcc_s.so.1 ./TorrentLinker-x86_64.AppImage
+</code></pre>
+<p>Do not disable GLX with <code>QT_XCB_GL_INTEGRATION=none</code>: Qt may then fail to create the window. The fix removes these two libraries from future AppImages. The system libraries must be at least compatible with Ubuntu 22.04, the build system.</p>
+<h2 id="read-guides-inside-the-app">Read guides inside the app</h2>
+<p>Click <strong>Documentation</strong>, just above <strong>Settings</strong>. Find a guide in the list on the left and select it. Links between guides stay in the app; <strong>Back</strong> and <strong>Forward</strong> return to previous pages. The language selector offers French and English guides. <strong>Open online</strong> opens the repository version in your browser.</p>
+<p><img src="/guide/images/en/documentation.png" alt="Built-in documentation in English" /></p>
+<p>Guides and screenshots ship with the app. Reading them requires no API key or torrent client connection. To run the Web UI on a NAS or seedbox, follow the <a href="/guide/en/web-docker.html">Web and Docker guide</a>.</p>
+</main></body></html>

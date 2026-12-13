@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multiple Torrent Clients · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="multiple-torrent-clients">Multiple Torrent Clients</h1>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/en/getting-started.html">Setup</a></p>
+<h2 id="client-compatibility">Client compatibility</h2>
+<p>This table describes what <strong>TorrentLinker currently exposes</strong>, not everything each Torrent Client can do on its own. A successful connection test does not prove that file paths, downloads or media playback are configured.</p>
+<table>
+<thead>
+<tr>
+<th>Torrent Client</th>
+<th>List / start / pause / remove</th>
+<th>Downloads and Plans</th>
+<th>Full Reseeds</th>
+<th>Partial Reseeds</th>
+<th>Sequential video downloads</th>
+<th>Preview while downloading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>qBittorrent</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes, with the conditions below</td>
+</tr>
+<tr>
+<td>Transmission</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes, check layout and <code>.part</code> setting</td>
+<td>Yes, where the file layout is supported</td>
+<td>4.1+; older versions ignore the request</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Deluge</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Requested through Deluge's download options</td>
+<td>No</td>
+</tr>
+<tr>
+<td>rTorrent</td>
+<td>Yes; removal keeps files</td>
+<td>Yes</td>
+<td>Yes, Link Folder required</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>µTorrent Classic</td>
+<td>Experimental</td>
+<td>Default download folder or its subfolders only</td>
+<td>Link Folder and compatible folder/settings required</td>
+<td>No</td>
+<td>No through this Web UI</td>
+<td>No</td>
+</tr>
+<tr>
+<td>BitTorrent Classic</td>
+<td>Experimental, same adapter as µTorrent Classic</td>
+<td>Default download folder or its subfolders only</td>
+<td>Link Folder and compatible folder/settings required</td>
+<td>No</td>
+<td>No through this Web UI</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Preview while downloading</strong> currently requires qBittorrent, one video file in the torrent, sequential mode and a verified downloaded start. TorrentLinker validates the live piece map before reading. A client supporting sequential downloads does not automatically support TorrentLinker's preview. Desktop playback can wait for newly verified pieces; web playback needs <strong>Refresh preview</strong> to extend its current byte window. See <a href="/guide/en/media.html#preview-a-video-while-it-downloads">Media preview</a>.</p>
+<p><strong>Full Reseed</strong> means all required torrent files are present. <strong>Partial Reseed</strong> means some files are missing and must remain skipped. The Reseed board requires a Full Match for every client; partial support applies to workflows that offer Partial Matches. See <a href="/guide/en/library.html">Library and reseeding</a>.</p>
+<h2 id="file-access-and-setup-requirements">File access and setup requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What must be configured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Torrent management and Seeding overview</td>
+<td>A working client API connection</td>
+</tr>
+<tr>
+<td>Search, RSS and Plans</td>
+<td>Indexer access; a client connection and verified Download Folder when sending downloads</td>
+</tr>
+<tr>
+<td>Library scanning and file comparison</td>
+<td>Readable Library Folders on the TorrentLinker host</td>
+</tr>
+<tr>
+<td>Full-file video/music playback</td>
+<td>Readable media files and supported player codecs; no particular Torrent Client is required</td>
+</tr>
+<tr>
+<td>Upload preparation</td>
+<td>Readable source files; tracker credentials are needed when sending, not when saving a Local Draft</td>
+</tr>
+<tr>
+<td>Seeding an Upload</td>
+<td>A supported client, reachable files and successful verification</td>
+</tr>
+<tr>
+<td>Remote file transfers</td>
+<td>Separate remote-file credentials and the destination's configuration; API access alone is insufficient</td>
+</tr>
+</tbody>
+</table>
+<p>For Docker or a remote server, configure <a href="/guide/en/getting-started.html#your-torrent-client-in-docker-on-a-nas-or-on-another-computer">Client Paths</a>. A Path Mapping translates names between hosts; it does not create a mount or transfer files.</p>
+<p>Under <strong>Connections → Reseed layout</strong>, qBittorrent, Transmission and Deluge can use in-client renames or an explicit Link Folder where the layout permits. rTorrent, µTorrent Classic and BitTorrent Classic require a persistent Link Folder to preserve original file paths. Keep that folder outside Library Folders and retain it while its torrents are in use. A Link Folder does not add partial-reseed or video-preview support to a client.</p>
+<h2 id="add-and-select-clients">Add and select clients</h2>
+<p>Open <strong>Settings → Clients</strong>, or use <strong>Clients…</strong> beside the desktop's target selector to add a connection, edit its settings or choose the default. Give each connection a short name, such as NAS or Seedbox. Several qBittorrent instances and mixed qBittorrent, Deluge, Transmission, rTorrent, µTorrent Classic and BitTorrent Classic connections are supported.</p>
+<p><img src="/guide/images/en/settings-clients.png" alt="Current named Torrent Client settings" /></p>
+<p>Your existing connection is kept automatically. Each client has its own credentials, Download Folders and Path Mappings. Open <strong>Edit settings</strong>, test the connection, then configure its folders. Library Folders and the c411 account are shared by the application.</p>
+<p>Category folder choices show parents followed by indented subcategories. The WebUI picker shows the full category path after selection, so repeated names stay distinguishable. A parent can have its own destination; children inherit it unless they have an override. Empty Path Mappings can be checked automatically with a temporary file and stopped test torrent, both removed afterward. The mounted folder must be writable by TorrentLinker for this check.</p>
+<p>The <strong>Target client</strong> selector controls Library checks and Reseeds, Upload seeding, Search downloads and the selected client's queue. Queue entries show their client. Changing the default or renaming a profile does not redirect queued work.</p>
+<p>In <strong>Torrents</strong>, select <strong>All clients</strong> for a combined view. Filter by name and use the context menu on selected rows to act on the corresponding clients. Removal keeps files; deletion asks before deleting torrent data. Combined Zen estimates count each torrent hash once.</p>
+<h2 id="addresses-secrets-and-refused-logins">Addresses, secrets and refused logins</h2>
+<p>An address without <code>http://</code>, such as <code>192.168.0.50:8080</code>, is accepted. A wrong address names the field and what to type.</p>
+<p>Saved passwords, API keys and tokens show as <code>••••••••</code>. Use the eye to reveal one. The extra c411 API keys are edited one by one.</p>
+<p>If a client refuses your login, TorrentLinker stops logging in automatically until you change that client's settings or press <strong>Test</strong>. This protects you from a ban: qBittorrent bans an IP after repeated failed logins. When qBittorrent has banned the address, the message says so. An API key never logs in.</p>
+<h2 id="plans">Plans</h2>
+<p>Open <strong>Zen → Plan</strong> and expand <strong>Plan limits, categories and destinations</strong>, then <strong>Plan destinations</strong>. Each client has its own card. Check the clients that may receive the Plan and enter their budgets. Read the unit printed beside each input. A budget of zero uses available space after the disk reserve; it does not mean zero downloads.</p>
+<p><img src="/guide/images/en/plan-controls.png" alt="Client cards and planning controls" /></p>
+<p>Review the Client and Download Folder columns before sending. Distributed Plans place each torrent on one selected client and share the free-space budget when clients use the same mounted disk. They use the existing Zen heuristic and do not promise a mathematically optimal placement.</p>
+<p>An offline destination produces a visible failure. TorrentLinker does not substitute another client. Finish or remove pending queue entries, Plans and Verifications before replacing or removing their connection.</p>
+<h2 id="web-interface">Web interface</h2>
+<p>Use the target selector at the top of the page. Settings has <strong>Add client</strong>, <strong>Make default</strong> and <strong>Remove client</strong> controls, with a name field on the connection form. Folder setup applies to the selected client.</p>
+<p><strong>All clients</strong> shows a combined overview. Select a specific client before changing torrents or starting a queue. In the planner, expand <strong>Plan destinations</strong>, select clients and budgets, then review the result. Each row has a destination selector before it is queued. Switching that selector uses the new destination's configured Download Folder.</p>
+<p><img src="/guide/images/en/web-clients.png" alt="Plan destinations in the web interface" /></p>
+<p>The server needs access to the files for scanning, Reseeds and Upload preparation. Web downloads still require a verified mounted Download Folder. API-only seedboxes can use torrent management.</p>
+<h2 id="seedbox-files-over-sftp-ftps-or-ftp">Seedbox files over SFTP, FTPS or FTP</h2>
+<p>Without access to its files, a seedbox supports torrent management, Zen and Search. To scan, compare, Reseed, use the media center or prepare an Upload, mount the seedbox's download folder on this computer with <a href="https://rclone.org/">rclone</a>, then add a Path Mapping. TorrentLinker does not create the mount itself.</p>
+<p>Prefer SFTP, then FTPS. Plain FTP sends your password unencrypted. Run <code>rclone config</code> and create a remote named <code>seedbox</code>: type <code>sftp</code>, or type <code>ftp</code> with explicit TLS for FTPS. Enter the host, user and password your provider gives you. Then mount it read-only:</p>
+<pre><code class="language-bash">rclone mount seedbox:/home/user/downloads /mnt/seedbox --read-only --vfs-cache-mode full --vfs-cache-max-size 20G
+</code></pre>
+<p>Replace <code>/home/user/downloads</code> with the folder your Torrent Client downloads into, as the seedbox shows it. On Windows, rclone needs <a href="https://winfsp.dev/">WinFsp</a> and mounts to a drive letter such as <code>S:</code>. On macOS, it needs macFUSE.</p>
+<p>In the client's Path Mappings, map <code>/mnt/seedbox</code> on this computer to <code>/home/user/downloads</code> on the client, or use <strong>Detect</strong> (<strong>Detect matching folders</strong> in the Web UI) once the mount is up. Use the mounted folders as Library Folders and Download Folders.</p>
+<p>Expect these limits:</p>
+<ul>
+<li>The first scan lists every folder over the network and can take minutes on a large library.</li>
+<li>Upload preparation reads every byte to hash the files, which downloads the whole release through the mount. The media center reads only what it plays; the cache above keeps up to 20 GB on this computer.</li>
+<li>An FTP mount cannot report the seedbox's free space, so rclone shows an invented size. Set this client's budget in <strong>Plan destinations…</strong> instead of zero. SFTP reports free space when the provider allows it.</li>
+<li>A read-only mount cannot be checked with a temporary file. The check uses a file of an existing torrent instead, so keep at least one torrent in the mapped folder.</li>
+<li>If the mount stops, its folder becomes empty or unavailable, and a scan then finds nothing in it. Check that the mount is running before you scan.</li>
+</ul>
+</main></body></html>

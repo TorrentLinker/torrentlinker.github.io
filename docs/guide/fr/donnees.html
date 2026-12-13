@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Données, mises à jour et dépannage · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Téléchargements</a></nav><main><h1 id="données-mises-à-jour-et-dépannage">Données, mises à jour et dépannage</h1>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/en/data.html">English</a></p>
+<p><a href="#mises-%C3%A0-jour">Mises à jour</a> · <a href="#avant-de-signaler-un-probl%C3%A8me">Avant de signaler un problème</a> · <a href="#emplacement-des-donn%C3%A9es">Emplacement des données</a></p>
+<h2 id="mises-à-jour">Mises à jour</h2>
+<p>TorrentLinker vérifie sur GitHub si une nouvelle version stable est disponible au démarrage, puis toutes les 30 minutes. Une vérification réussie reste en cache pendant 30 minutes. Un bandeau discret, que vous pouvez fermer, mène à la page de la nouvelle version. Le téléchargement et l’installation restent manuels. La comparaison utilise la version avec laquelle la fenêtre a démarré, même si une version plus récente est installée entre-temps. La vérification passe par votre proxy Internet, ne transmet aucune information sur votre compte ou vos torrents et reste silencieuse si GitHub est inaccessible.</p>
+<h2 id="avant-de-signaler-un-problème">Avant de signaler un problème</h2>
+<p>Vérifiez la connexion au client et à l’indexeur dans les Paramètres. Pour un NAS ou Docker, vérifiez aussi les <a href="/guide/fr/demarrage.html">correspondances de chemins</a>. Indiquez votre version, votre système, le client torrent et les étapes qui reproduisent le problème dans un <a href="https://github.com/TorrentLinker/TorrentLinker/issues">ticket GitHub</a>. Joignez le message exact ou le journal après avoir masqué les clés API, mots de passe et URL d’annonce privées.</p>
+<p>Sur ordinateur, utilisez <strong>Paramètres → Général → Exporter le rapport de diagnostic…</strong>. Dans le navigateur, ouvrez <strong>Paramètres → Interface → Exporter le rapport de diagnostic…</strong>. Le fichier JSON contient les versions de l’application et du système, les types de clients, les formats des correspondances de chemins, les compteurs de configuration, les états des files et les types et résultats des 20 tâches les plus récentes. Les noms et identifiants des clients sont remplacés par des alias propres au rapport. Les identifiants de connexion, adresses de serveurs, chemins, noms de torrents, conversations et journaux bruts sont exclus. L’export ne contacte pas vos clients, ne relance aucune tâche et n’envoie le fichier nulle part. Vous choisissez de le joindre ou non à votre signalement.</p>
+<p>Ce rapport décrit l’état actuel de l’application. Il ne mesure pas l’espace disque disponible et ne vérifie pas les correspondances de chemins. Sur ordinateur, l’historique des tâches est inclus quand le service local des agents fonctionne ; sinon, <code>recent_jobs</code> vaut <code>null</code>. Les étapes de reproduction et le message d’erreur visible restent utiles pour trouver la cause.</p>
+<h2 id="sauvegarder-avant-une-mise-à-jour">Sauvegarder avant une mise à jour</h2>
+<ol>
+<li>Terminez ou annulez les opérations actives, puis quittez TorrentLinker. Avec Docker, arrêtez le service TorrentLinker et attendez son arrêt. Une copie réalisée pendant que l’application écrit dans ses bases n’est pas la procédure testée ici.</li>
+<li>Copiez <strong>tout le dossier de données</strong>, sous-dossiers compris, vers une sauvegarde datée située ailleurs. Utilisez l’emplacement de bureau indiqué ci-dessous, le dossier <code>--config</code> du serveur ou le volume Docker monté sur <code>/config</code>. Conservez les permissions et tous les fichiers, y compris les éventuels journaux SQLite. Copiez le dossier entier plutôt qu’une sélection de bases.</li>
+<li>Conservez séparément la configuration du déploiement et les fichiers de secrets ou de mot de passe fournis au serveur. Sur ordinateur, les identifiants sont dans le trousseau du système, hors de ce dossier. Sur un nouvel ordinateur ou compte système, saisissez-les à nouveau. Sur le serveur web, <code>credentials.key</code> et <code>credentials.enc</code> doivent rester ensemble dans la sauvegarde ; les secrets fournis par fichier doivent conserver leurs montages.</li>
+<li>Installez la nouvelle version et rouvrez le même dossier de données. Vérifiez le client sélectionné, les Dossiers de téléchargement, les Brouillons locaux, les conversations et les files avant de lancer de nouvelles opérations. Un téléchargement interrompu pendant son envoi doit demander une vérification du client, sans nouvel envoi automatique.</li>
+</ol>
+<p>La sauvegarde contient des conversations privées, la configuration des clients et, sur le serveur web, des identifiants déchiffrables. Gardez-la privée. Le rapport de diagnostic ci-dessus est un fichier distinct et limité, destiné au partage. La sauvegarde ne contient ni vos médias ni la configuration propre au client torrent ; sauvegardez-les séparément si nécessaire.</p>
+<h2 id="restaurer-une-sauvegarde">Restaurer une sauvegarde</h2>
+<p>Arrêtez d’abord TorrentLinker. Gardez une copie séparée du dossier actuel, puis remettez la sauvegarde complète à son emplacement d’origine, avec ses propriétaires et permissions d’origine. Ne mélangez pas des bases provenant de sauvegardes différentes. Rouvrez avec la version qui a créé la sauvegarde ou une version dont la mise à niveau a été vérifiée. Faire lire une base déjà migrée par une ancienne version n’est pas une procédure de retour arrière testée.</p>
+<p>Conservez les mêmes montages des Dossiers de bibliothèque et de téléchargement pour que les chemins enregistrés désignent toujours les mêmes fichiers. Vérifiez les identifiants et les connexions, puis comparez les actions en attente ou incertaines avec le client torrent ou c411 avant de réessayer. Restaurer les données de l’application n’annule pas les téléchargements ou envois de brouillons acceptés depuis la sauvegarde. Revoyez les tâches planifiées actives avant de reprendre une utilisation sans surveillance.</p>
+<h2 id="emplacement-des-données">Emplacement des données</h2>
+<table>
+<thead>
+<tr>
+<th>Système</th>
+<th>Dossier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>~/.local/share/TorrentLinker/TorrentLinker/</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%APPDATA%\TorrentLinker\TorrentLinker\</code>, soit <code>C:\Users\&lt;vous&gt;\AppData\Roaming\TorrentLinker\TorrentLinker\</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ce dossier contient :</p>
+<ul>
+<li><code>torrents/</code> : tous les <code>.torrent</code> téléchargés, pour éviter de les demander deux fois, même après redémarrage ou reprise d’un Plan. Leur nom est une empreinte de l’adresse de téléchargement, sans votre clé. Supprimer ce dossier est sans danger : les fichiers seront récupérés à nouveau au besoin.</li>
+<li><code>uploads/</code> : les <code>.torrent</code> et <code>.nfo</code> de chaque upload, tels qu’envoyés dans le brouillon, et un dossier par upload pour ses captures d’images.</li>
+<li><code>state.db</code> : Catalogue, recherches mémorisées, rejets, vérifications en cours, Plan enregistré, uploads réalisés et options de catégories c411.</li>
+<li><code>settings.json</code> : vos paramètres. Les clés API et mots de passe restent dans le trousseau système, pas dans ce fichier.</li>
+<li><code>assistant.sqlite</code>, <code>agents.sqlite</code>, <code>jobs.sqlite</code> et les autres bases : conversations, permissions, historique des tâches et états des fonctionnalités. Le serveur web utilise <code>catalogue.sqlite</code> pour les données conservées dans <code>state.db</code> sur ordinateur. Gardez tout le dossier pour préserver cet ensemble.</li>
+<li><code>torrentlinker.log</code> : le journal, utile pour signaler un problème.</li>
+</ul>
+<p>Le client torrent conserve sa propre copie des torrents ajoutés dans son dossier de profil.</p>
+<p><a href="/guide/">Documentation</a> · <a href="/guide/en/data.html">English</a></p>
+</main></body></html>
