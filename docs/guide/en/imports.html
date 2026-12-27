@@ -9,6 +9,11 @@
 <li>Select <strong>Import</strong>. You can close the sheet and return to it with <strong>See the import</strong>. Under <strong>Downloads in progress adopted</strong>, <strong>Follow</strong> identifies an associated follow. <strong>Auto</strong> marks a matched download scheduled for automatic filing after takeover. A missing Usenet download means TorrentLinker could not find the job in a connected client.</li>
 </ol>
 <p>After takeover, <strong>Roll back the import</strong> shows which records and settings TorrentLinker can undo. It keeps records you subsequently edited and lists them after rollback. Downloads already running continue, and files already moved stay in place.</p>
+<p><img src="/guide/images/radarr-import-preview-fr.png" alt="Radarr dry run in French with the ready, skipped and conflicting records and takeover controls" /></p>
+<p>In this example, the root is still marked unverified. Expand the root to check its mapping before confirming.</p>
+<h3 id="retire-sonarr-or-radarr">Retire Sonarr or Radarr</h3>
+<p>Back up the source configuration and database. Keep the download client running. If you chose to wait for the source to stop, disable its automatic restart, stop its service and reopen the import in TorrentLinker. Check the takeover status and the library of an imported follow. Open an adopted download in the client and verify its path still points to the same files.</p>
+<p>Once a download arrives in the intended library, you can uninstall the old application or remove its container. Keep its configuration backup, download folders and libraries. In a shared Compose project, remove only the Sonarr or Radarr service. To switch back, review <strong>Roll back the import</strong> and check which source download clients need enabling before restarting the old scheduler.</p>
 <h2 id="readarr-mylar3-and-kapowarr">Readarr, Mylar3 and Kapowarr</h2>
 <p><img src="/guide/images/en/import-readarr.png" alt="Readarr connection and offline import fields" /></p>
 <p>Choose <strong>Readarr</strong> for books or <strong>Mylar3 / Kapowarr</strong> for comics. A connected application supplies its inventory and root folders. If it is offline, enter the library folders, one per line, or provide the configuration folder or file. The path must be accessible to TorrentLinker. Readarr reads its database, Mylar3 reads <code>config.ini</code> and Kapowarr reads <code>kapowarr.db</code>.</p>
@@ -22,6 +27,7 @@
 <li><strong>Subtitles</strong> on the web server sets preferred languages, provider order and automatic searches for new downloads. OpenSubtitles and Subdl require API keys. Podnapisi needs no key, and Gestdown serves series. The optional OpenSubtitles account is under <strong>Advanced</strong>.</li>
 <li><strong>Media servers</strong> on the web server connects Jellyfin or Plex so cleanup rules can read watched status. Enter a Jellyfin API key or Plex token and match the server’s folders with TorrentLinker’s. <strong>Test</strong> shows which users the credential can read.</li>
 <li><strong>Metadata</strong> holds the ComicVine key for comic series. With adult content enabled, it also holds StashDB and TPDB keys for adult titles.</li>
+<li><strong>Music</strong> on the web server completes your albums with MusicBrainz and, with an optional token, Discogs. See <a href="/guide/en/media.html#complete-your-albums">Complete your albums</a>.</li>
 <li><strong>Indexers → Edit → IRC announces (optional)</strong> configures a tracker’s announce channel. Enter the server, nick and channel, plus the invite command or key if required. The status shows whether TorrentLinker joined. An announcement prompts matching follows and RSS rules to check the release under their usual limits. If the Indexer has yet to list the release, TorrentLinker checks up to three more times while IRC remains enabled.</li>
 </ul>
 </main></body></html>

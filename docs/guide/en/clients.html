@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multiple Torrent Clients · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="multiple-torrent-clients">Multiple Torrent Clients</h1>
 <p><a href="/guide/">Documentation</a> · <a href="/guide/en/getting-started.html">Setup</a></p>
+<p>TorrentLinker also has a client of its own, with no other program to install: see <a href="/guide/en/built-in-client.html">The built-in Torrent Client</a>.</p>
 <h2 id="client-compatibility">Client compatibility</h2>
 <p>This table describes what <strong>TorrentLinker currently exposes</strong>, not everything each Torrent Client can do on its own. A successful connection test does not prove that file paths, downloads or media playback are configured.</p>
 <table>
@@ -17,6 +18,15 @@
 <tbody>
 <tr>
 <td>qBittorrent</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes, with the conditions below</td>
+</tr>
+<tr>
+<td>TorrentLinker (built in)</td>
 <td>Yes</td>
 <td>Yes</td>
 <td>Yes</td>
@@ -71,7 +81,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Preview while downloading</strong> currently requires qBittorrent, one video file in the torrent, sequential mode and a verified downloaded start. TorrentLinker validates the live piece map before reading. A client supporting sequential downloads does not automatically support TorrentLinker's preview. Desktop playback can wait for newly verified pieces; web playback needs <strong>Refresh preview</strong> to extend its current byte window. See <a href="/guide/en/media.html#preview-a-video-while-it-downloads">Media preview</a>.</p>
+<p><strong>Preview while downloading</strong> currently requires qBittorrent or the built-in client, one video file in the torrent, sequential mode and a verified downloaded start. TorrentLinker validates the live piece map before reading. A client supporting sequential downloads does not automatically support TorrentLinker's preview. Desktop playback can wait for newly verified pieces; web playback needs <strong>Refresh preview</strong> to extend its current byte window. See <a href="/guide/en/media.html#preview-a-video-while-it-downloads">Media preview</a>.</p>
 <p><strong>Full Reseed</strong> means all required torrent files are present. <strong>Partial Reseed</strong> means some files are missing and must remain skipped. The Reseed board requires a Full Match for every client; partial support applies to workflows that offer Partial Matches. See <a href="/guide/en/library.html">Library and reseeding</a>.</p>
 <h2 id="file-access-and-setup-requirements">File access and setup requirements</h2>
 <table>
@@ -115,7 +125,7 @@
 <p>For Docker or a remote server, configure <a href="/guide/en/getting-started.html#your-torrent-client-in-docker-on-a-nas-or-on-another-computer">Client Paths</a>. A Path Mapping translates names between hosts; it does not create a mount or transfer files.</p>
 <p>Under <strong>Connections → Reseed layout</strong>, qBittorrent, Transmission and Deluge can use in-client renames or an explicit Link Folder where the layout permits. rTorrent, µTorrent Classic and BitTorrent Classic require a persistent Link Folder to preserve original file paths. Keep that folder outside Library Folders and retain it while its torrents are in use. A Link Folder does not add partial-reseed or video-preview support to a client.</p>
 <h2 id="add-and-select-clients">Add and select clients</h2>
-<p>Open <strong>Settings → Clients</strong>, or use <strong>Clients…</strong> beside the desktop's target selector to add a connection, edit its settings or choose the default. Give each connection a short name, such as NAS or Seedbox. Several qBittorrent instances and mixed qBittorrent, Deluge, Transmission, rTorrent, µTorrent Classic and BitTorrent Classic connections are supported.</p>
+<p>Open <strong>Settings → Connections → Clients</strong> to add a connection, edit its settings or choose the default. Give each connection a short name, such as NAS or Seedbox. Several qBittorrent instances and mixed qBittorrent, Deluge, Transmission, rTorrent, µTorrent Classic and BitTorrent Classic connections are supported.</p>
 <p><img src="/guide/images/en/settings-clients.png" alt="Current named Torrent Client settings" /></p>
 <p>Your existing connection is kept automatically. Each client has its own credentials, Download Folders and Path Mappings. Open <strong>Edit settings</strong>, test the connection, then configure its folders. Library Folders and the c411 account are shared by the application.</p>
 <p>Category folder choices show parents followed by indented subcategories. The WebUI picker shows the full category path after selection, so repeated names stay distinguishable. A parent can have its own destination; children inherit it unless they have an override. Empty Path Mappings can be checked automatically with a temporary file and stopped test torrent, both removed afterward. The mounted folder must be writable by TorrentLinker for this check.</p>
@@ -133,7 +143,6 @@
 <h2 id="web-interface">Web interface</h2>
 <p>Use the target selector at the top of the page. Settings has <strong>Add client</strong>, <strong>Make default</strong> and <strong>Remove client</strong> controls, with a name field on the connection form. Folder setup applies to the selected client.</p>
 <p><strong>All clients</strong> shows a combined overview. Select a specific client before changing torrents or starting a queue. In the planner, expand <strong>Plan destinations</strong>, select clients and budgets, then review the result. Each row has a destination selector before it is queued. Switching that selector uses the new destination's configured Download Folder.</p>
-<p><img src="/guide/images/en/web-clients.png" alt="Plan destinations in the web interface" /></p>
 <p>The server needs access to the files for scanning, Reseeds and Upload preparation. Web downloads still require a verified mounted Download Folder. API-only seedboxes can use torrent management.</p>
 <h2 id="seedbox-files-over-sftp-ftps-or-ftp">Seedbox files over SFTP, FTPS or FTP</h2>
 <p>Without access to its files, a seedbox supports torrent management, Zen and Search. To scan, compare, Reseed, use the media center or prepare an Upload, mount the seedbox's download folder on this computer with <a href="https://rclone.org/">rclone</a>, then add a Path Mapping. TorrentLinker does not create the mount itself.</p>

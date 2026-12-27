@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Community · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="community">Community</h1>
-<p>Open <strong>Zen → Community</strong> on desktop or WebUI. Install the updated companion from
-Settings → Companion, pair it, and keep a signed-in c411 tab open. The app/server
+<p>Open <strong>Zen → Community</strong> on desktop or WebUI. Sign in to c411 in
+Settings → Connections → c411 first. The app or server
 must remain running. Uploads are outside this feature.</p>
 <p>Your active seeds and writable general/class channels load automatically when you
 open Community. Discovery continues page by page in the background. Search the
@@ -19,19 +19,22 @@ one fills the editor and live preview. Quotations retain their authors in the te
 General and class channels share one chat budget. Chat messages require at
 least five words; repeated messages are refused. The queue does not create
 positive votes automatically or invent an opinion about downloaded content.</p>
-<p>In manual mode you can pause the entire queue. In either mode you can pause an individual entry, move it first, cancel it,
+<p><em>From beta.53.</em> <strong>Send now</strong> sends a scheduled entry as soon as c411 is ready, without
+waiting for its slot; c411's daily quota and interval between sends still apply.
+In manual mode you can pause the entire queue. In either mode you can pause an individual entry, move it first, cancel it,
 or edit it. Editing pauses the entry immediately; saving returns it to draft,
 so it must be queued again. Items already sending or published cannot be edited
 here. Pausing cannot recall a request already sent to c411.</p>
+<p><img src="/guide/images/en/community-waitlist.png" alt="The Community queue with a scheduled entry open and Send now" /></p>
 <p>The waitlist shows timers, site counters, local usage and outcomes. Timers are
-an earliest send time, not an exact appointment: the browser polls about every
+an earliest send time, not an exact appointment: TorrentLinker checks about every
 30 seconds. The site may impose slower timing or refuse a message. Each action
 has a maximum of five/day, adjustable downward. Site and local daily quotas reset at midnight in Europe/Paris,
 including daylight-saving changes. The interval between posts still applies
 across midnight. Other activity on the site can consume the available daily quota.</p>
 <p>Scheduled items, templates, quotas and receipts survive restarting the app or
 browser. The journal follows the c411 account ID, so changing an API key does
-not reset duplicate checks. A closed browser or disconnected companion leaves
+not reset duplicate checks. Being signed out of c411 leaves
 items waiting. A rate limit preserves the server's requested wait.</p>
 <p>If a request might have succeeded but its response is lost, the item becomes
 <strong>Uncertain</strong>. It is never resent automatically. Check c411 before taking any
@@ -52,7 +55,7 @@ older operations. Open an entry to inspect its edits, attempts and receipt.
 <strong>Export</strong> saves the filtered operations as JSON.</p>
 <h2 id="automatic-mode">Automatic mode</h2>
 <p>Open <strong>Automatic mode</strong> above the four Community tabs, then enable
-<strong>Plan automatically</strong> and choose comments, prepared votes and/or chat. Scheduled sending runs automatically. If the site refuses the browser session, the queue waits at least 15 minutes. The companion verifies the account and site limits again before retrying. Set the daily limits and intervals,
+<strong>Plan automatically</strong> and choose comments, prepared votes and/or chat. Scheduled sending runs automatically. If the site refuses the session, the queue waits at least 15 minutes. TorrentLinker verifies the account and site limits again before retrying. Set the daily limits and intervals,
 publication hours and IANA timezone. The planner reserves up to seven days ahead.</p>
 <p>Comments use your template; <code>{titre}</code> or <code>{title}</code> inserts the torrent title.
 Votes use the choice and date you saved. When automatic votes are enabled,
@@ -88,4 +91,5 @@ restored. Changing accounts keeps their histories separate. App badges do not pr
 community contribution credit or moderation rights.</p>
 <h2 id="vote-for-several-torrents-at-once">Vote for several torrents at once</h2>
 <p>Every torrent in <strong>Torrents</strong> has a tick box. Once one is ticked, a bar shows the count with <strong>Select all</strong>, <strong>Clear</strong>, <strong>Approve</strong> and <strong>Disapprove…</strong>. A disapproval needs one reason of at least five characters, shared by all. A review lists the exact titles; <strong>Queue</strong> then makes one waitlist item per torrent, so the daily limits and intervals still apply and a large batch takes several days. Torrents that already have a vote, queued or sent, cannot be ticked and are skipped and counted if another source selects them. When c411 refuses votes for <code>permission</code> (not eligible yet), <strong>Requeue votes refused for permission</strong> retries them as a group, once, after a review. An agent can do the same only through an approval card in TorrentLinker (see Agents and MCP).</p>
+<p><em>From beta.53</em>, a torrent must have been seeding for three days before you can vote on it. Until then its line says <strong>Vote possible in 2 d</strong>. Change the delay under <strong>Settings &amp; templates → Days seeded before a vote</strong>; 0 removes it. The most recently seeded torrents past the delay are sent first, before older votes already waiting. The waitlist holds 500 actions: a larger selection fills the places left, and a panel lists each torrent left out with the reason. µTorrent and clients that do not say how long a torrent has seeded are not held back.</p>
 </main></body></html>

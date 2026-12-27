@@ -18,7 +18,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
 </code></pre>
 <h2 id="translations">Translations</h2>
 <p>UI strings are English in the code; French lives in <code>src/torrentlinker/i18n/</code>. After changing UI text:</p>
-<pre><code class="language-bash">.venv/bin/pyside6-lupdate $(find src/torrentlinker -name &quot;*.py&quot;) -ts src/torrentlinker/i18n/torrentlinker_fr.ts -no-obsolete
+<pre><code class="language-bash">.venv/bin/pyside6-lupdate $(find src/torrentlinker -name &quot;*.py&quot;) -ts src/torrentlinker/i18n/torrentlinker_fr.ts
 .venv/bin/pyside6-linguist src/torrentlinker/i18n/torrentlinker_fr.ts
 .venv/bin/pyside6-lrelease src/torrentlinker/i18n/torrentlinker_fr.ts -qm src/torrentlinker/i18n/torrentlinker_fr.qm
 </code></pre>
@@ -34,7 +34,13 @@ QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
 <p>If the release changes what users see or do, update the guides in <code>docs/guide/en</code> and <code>docs/guide/fr</code>, and the screenshots they show. Check the README and <code>CONTEXT.md</code> too.</p>
 </li>
 <li>
+<p>Compare the sing-box version of the <code>Dockerfile</code> with its <a href="https://github.com/SagerNet/sing-box/releases">releases</a> and <a href="https://github.com/SagerNet/sing-box/security/advisories">security advisories</a>. To change it, update its two fingerprints, the version and fingerprints of <code>packaging/engine.py</code>, and <code>docs/third-party.md</code>, then run <code>TL_SING_BOX=/path/to/sing-box .venv/bin/pytest tests/test_network_tunnels.py</code>.</p>
+</li>
+<li>
 <p>Set the version in <code>pyproject.toml</code> and <code>TL_IMAGE_TAG</code> in <code>docs/guide/{en,fr}/web-docker.md</code>, and write <code>docs/releases/v&lt;version&gt;.md</code>.</p>
+</li>
+<li>
+<p>Optionally try the Windows and macOS apps first: <code>gh workflow run release.yml --ref main -f trial=true</code>. It publishes nothing, and shows whether a macOS machine is free; if none is, add <code>-f mac=macos-26</code>.</p>
 </li>
 <li>
 <p>Once CI is green, commit &quot;Release &lt;version&gt;&quot;, tag <code>v&lt;version&gt;</code> and push the tag.</p>
@@ -64,6 +70,15 @@ docker stop tl-deluge
 </code></pre>
 <p><code>tests/test_deluge_docker_paths.py</code> does the same with Deluge seeing the folder as <code>/data</code>, to test Path Mappings; its docstring has the commands.</p>
 <p>Transmission works the same way, with <code>scripts/transmission_sandbox.py</code>, <code>tests/test_transmission_integration.py</code> and <code>tests/test_transmission_docker_paths.py</code>: their docstrings have the commands.</p>
+<p>The release sandbox runs the release candidate as a TorrentLinker container beside real Transmission clients, opentracker and a local Torznab indexer, on the internal network <code>tl-release-net</code> (no Internet, no published port). Test media is generated with ffmpeg, so nothing is downloaded. <code>tests/test_release_live.py</code> follows a film through the HTTP API, downloads it from the seeder and checks that it is Seeded; it is opt-in and never runs in CI:</p>
+<pre><code class="language-bash">python scripts/release_sandbox.py up      # builds torrentlinker:sandbox-beta52 when missing
+python scripts/release_sandbox.py seed    # media, .torrent files, indexer catalogue, seeder
+export $(python scripts/release_sandbox.py env)
+.venv/bin/pytest tests/test_release_live.py
+python scripts/release_sandbox.py down    # removes the tlrel-* containers; data and evidence stay
+</code></pre>
+<p>Data lives under <code>build/release-beta52/</code> (<code>--base</code> changes it) and each scenario's evidence under <code>evidence/&lt;scenario&gt;/</code>. <code>down</code> removes only containers named <code>tlrel-*</code> that carry the label <code>tl.throwaway=release-beta52</code>, and that network.</p>
+<p>Metadata (#301): <code>tlrel-proxy</code> (Squid) is the only container on the second network <code>tl-release-egress</code>, the only one with Internet access. It allows MusicBrainz, Cover Art Archive, Open Library and its covers, Podnapisi and Gestdown, plus the sandbox's own names when they resolve inside the sandbox, and refuses and logs everything else (<code>docker exec tlrel-proxy cat /var/log/squid/access.log</code>). TorrentLinker's own proxy setting points at it, set through Settings. <code>tlrel-catalogue</code> answers <code>api.themoviedb.org</code> and <code>image.tmdb.org</code> over HTTPS with invented and public-domain titles (<code>scripts/release_tmdb.py</code>); its certificate authority is trusted only by the TorrentLinker container (<code>SSL_CERT_FILE</code>), so the shipped image and code are unchanged. Switch its error modes with <code>PUT $TL_REL_CATALOGUE/__sandbox/mode</code> (<code>rate_limit</code>, <code>unauthorized</code>, <code>not_found</code>, <code>slow</code>); every request is logged and a request to a route it does not serve fails <code>test_the_catalogue_contract_...</code>.</p>
 <p>Search c411 for a real file (enter the API key in Settings → Connections first):</p>
 <pre><code class="language-bash">TL_LIVE=1 .venv/bin/pytest tests/test_live.py -s
 </code></pre>

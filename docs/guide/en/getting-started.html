@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install and configure · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="install-and-configure">Install and configure</h1>
 <p><a href="/guide/">Documentation</a> · <a href="/guide/fr/demarrage.html">Français</a></p>
-<p><a href="#installation">Installation</a> · <a href="#set-up">Set up</a> · <a href="#your-torrent-client-in-docker-on-a-nas-or-on-another-computer">Your torrent client in Docker, on a NAS or on another computer</a> · <a href="#proxy">Proxy</a> · <a href="#finding-your-way-around">Finding your way around</a></p>
+<p><a href="#installation">Installation</a> · <a href="#set-up">Set up</a> · <a href="#your-torrent-client-in-docker-on-a-nas-or-on-another-computer">Your torrent client in Docker, on a NAS or on another computer</a> · <a href="#vpn-and-proxies">VPN and proxies</a> · <a href="#desktop-app">Desktop app</a> · <a href="#finding-your-way-around">Finding your way around</a></p>
 <p>Start with one Torrent Client and one folder. Once a small example works, add more folders or clients.</p>
 <h2 id="installation">Installation</h2>
 <p>Download the Windows or Linux file from the <a href="https://github.com/TorrentLinker/TorrentLinker/releases/latest">latest release</a>. On Windows, run <code>TorrentLinker.exe</code>. On Linux, allow execution in the AppImage file properties, then open it.</p>
@@ -74,7 +74,7 @@
 </tr>
 <tr>
 <td>Add a second NAS or seedbox</td>
-<td>Clients</td>
+<td>Connections → Clients</td>
 <td>Give it a distinct name, then select it before editing its folders</td>
 </tr>
 <tr>
@@ -108,9 +108,9 @@
 <td>Test the selected provider before starting a conversation</td>
 </tr>
 <tr>
-<td>Pair the browser extension</td>
-<td>Companion</td>
-<td>The paired status appears after following the connection steps</td>
+<td>Sign in to c411</td>
+<td>Connections → c411</td>
+<td>The <strong>c411 account</strong> card says until when you are signed in</td>
 </tr>
 </tbody>
 </table>
@@ -224,13 +224,41 @@
 <p>For example, Transmission seeds a file under <code>/extdrivemovies/transmission/complete/radarr</code>. With the first mapping, TorrentLinker can read that same file under <code>/data/extdrivemovies/transmission/complete/radarr</code>. A hardlink made by Radarr can give the file a second name under <code>/data/extdrivemovies/Movies</code>. Keep both directory entries. Mapping the completed-download folder directly to <code>Movies</code> would send TorrentLinker looking for the release under the wrong name.</p>
 <p>Add the five library directories individually in <strong>Settings → Library Folders</strong>. On the first disk, add <code>Movies</code> as films. On the second disk, add <code>Kids animes</code> as films and <code>Kids TV Show</code>, <code>Manga animes</code> and <code>TV Shows</code> as series. Those last three can all receive imports from the same Transmission category folder, <code>/extdrive/transmission/complete/tv-sonarr</code>. One mapping covers them all.</p>
 <p>While Sonarr or Radarr still manages these files, leave Organisation roles unset on its library and download folders. In particular, assigning a completed-download folder as a Provenance can let Auto start organising the next completed torrent.</p>
-<h2 id="proxy">Proxy</h2>
-<p>To reach the internet through a proxy, enter it in <strong>Settings → Connections → Proxy</strong>: <code>http://host:port</code>, <code>https://…</code>, <code>socks5://host:port</code>, or <code>socks5h://…</code> to resolve names through the proxy too, with a username and password if it needs them (the password stays in the system keyring). Every connection to c411, TMDb, the Zen Lab snapshot, images and the speed test then goes through it. Your torrent client is reached directly, as it usually runs on this computer or your network, unless you tick <strong>Also for the torrent client</strong>. <strong>Test proxy</strong> shows the address c411 sees. A new proxy applies as soon as you save.</p>
+<h2 id="vpn-and-proxies">VPN and proxies</h2>
+<p><strong>Settings → Connections → Network and VPN</strong> lists the VPNs and proxies TorrentLinker can use. It opens them itself, without administrator rights, and the rest of the computer is not affected.</p>
+<ol>
+<li>Select <strong>Add a VPN or proxy</strong> and choose its type:
+<ul>
+<li><strong>WireGuard</strong> or <strong>OpenVPN</strong>: give the <code>.conf</code> or <code>.ovpn</code> file from your provider. An OpenVPN file must contain its certificates.</li>
+<li><strong>Company VPN</strong>: Cisco AnyConnect, GlobalProtect, Fortinet, F5, Pulse or Juniper, with an address, a username and a password. A VPN that asks to sign in on a web page is not supported.</li>
+<li><strong>Tailscale</strong>: an auth key and the exit node to leave from.</li>
+<li><strong>VPN already on this computer</strong>: choose its network. In Docker, only the container's networks are listed.</li>
+<li><strong>SOCKS5, SOCKS4, HTTP, HTTPS</strong> proxy, or an <strong>SSH tunnel</strong>.</li>
+<li>A <strong>Shadowsocks, VLESS, VMess, Trojan, Hysteria 2</strong> or <strong>TUIC</strong> link.</li>
+<li><strong>Tor</strong>, included in the Docker image, for single services only: it is slow, and many sites refuse it.</li>
+</ul>
+</li>
+<li><strong>Test</strong> shows the address c411 sees.</li>
+<li>Under <strong>What goes through them</strong>, choose one connection for the whole app, or one for each service: c411 and the other indexers, details and posters, notifications and IRC, the Assistant, app updates.</li>
+</ol>
+<p>Your home network always stays direct: torrent clients, media servers and anything else with a local address. Your torrent clients keep their own network settings for the torrents themselves; TorrentLinker does not change them. Only the <a href="/guide/en/built-in-client.html#with-a-vpn-or-a-proxy">built-in client</a> follows the connections chosen here.</p>
+<p><strong>Stop if the connection drops</strong> is on by default: nothing goes out through your normal address until the connection is back. <strong>Look names up through it too</strong> keeps your internet provider from seeing which sites the app contacts.</p>
+<p>If you remove a connection still in use, what used it stops until you choose another one. Keys, passwords and files are stored encrypted. A proxy set in an earlier version is taken over with the same choices.</p>
+<p>Some trackers limit changes of address: check their rules on VPNs first.</p>
+<p>The desktop installers include the VPN engine (sing-box) that WireGuard, OpenVPN and the other types need. If you run TorrentLinker from its source code, install sing-box yourself; plain SOCKS5, HTTP and HTTPS proxies work without it.</p>
+<h2 id="desktop-app">Desktop app</h2>
+<p><em>From beta.54</em>, the desktop app shows the same pages as the Web UI in its own window: everything in this guide that describes the Web UI applies to it. The window adds:</p>
+<ul>
+<li>your system's own dialogs to choose folders and files, anywhere on the computer;</li>
+<li>a built-in player for films and series, which reads formats a browser cannot;</li>
+<li>the question asked before µTorrent or rTorrent renames files on disk.</li>
+</ul>
+<p>Your settings, saved keys and data are kept. Closing the window stops the app and its background work, unless you choose to <a href="/guide/en/built-in-client.html#close-the-window-and-keep-sharing">keep sharing</a> with the built-in client. Opening it a second time shows the window already open.</p>
 <h2 id="finding-your-way-around">Finding your way around</h2>
 <p>On a small screen, resize the window to fit. The workspace scrolls when its contents no longer fit, while navigation stays visible. Use its scrollbars to reach controls on the right or at the bottom.</p>
-<p>Use the main navigation to open <strong>Search</strong>, <strong>Torrents</strong>, <strong>Library</strong>, <strong>Upload</strong>, <strong>RSS</strong>, <strong>Media</strong>, <strong>Zen</strong>, <strong>Assistant</strong>, <strong>Activity</strong>, <strong>Documentation</strong> or <strong>Settings</strong>. On narrow screens, <strong>Navigation</strong> opens or collapses that menu.</p>
+<p>Use the main navigation to open <strong>Zen</strong>, <strong>Library</strong>, <strong>Upload</strong>, <strong>Search</strong>, <strong>RSS</strong>, <strong>Torrents</strong>, <strong>Assistant</strong>, <strong>Media</strong>, <strong>Reading room</strong>, <strong>Activity</strong>, <strong>Documentation</strong> or <strong>Settings</strong>. In <strong>Settings → General → Theme</strong>, choose System, Light or Dark. On narrow screens, <strong>Navigation</strong> opens or collapses that menu.</p>
 <p>In a torrent list, click a sortable column heading to change the order. Use the search and category filters to reduce a large list before selecting rows. Check the target client before queueing or sending work.</p>
-<p>Use <strong>Tab</strong> to move between controls and <strong>Enter</strong> to activate the focused button. In the browser, its zoom controls enlarge the interface. Desktop sizing is under <strong>Settings → General</strong>. Start with a normal zoom level when learning a screen, then adjust it for comfortable reading.</p>
+<p>Use <strong>Tab</strong> to move between controls and <strong>Enter</strong> to activate the focused button. In a browser, its zoom controls enlarge the interface. In the desktop app, the size is under <strong>Settings → General</strong>. Start with a normal zoom level when learning a screen, then adjust it for comfortable reading.</p>
 <h2 id="what-the-app-tells-you">What the app tells you</h2>
 <p>Every action answers with a toast, and a button shows it is busy while it works. Known server errors appear as alerts in your language. A header bar holds navigation on a computer, a drawer on a phone. Media tracker rows say why they are empty, and <strong>Activity</strong> describes jobs in plain words.</p>
 <h2 id="if-setup-does-not-work">If setup does not work</h2>

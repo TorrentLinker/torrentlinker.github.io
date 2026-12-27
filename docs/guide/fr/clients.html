@@ -1,5 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plusieurs clients torrent · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Téléchargements</a></nav><main><h1 id="plusieurs-clients-torrent">Plusieurs clients torrent</h1>
-<p>Cliquez sur <strong>Clients…</strong>, à côté du sélecteur de client cible de l'application, pour ajouter une connexion, modifier ses paramètres ou choisir le client par défaut. Donnez un nom court à chaque connexion, par exemple NAS ou Seedbox. Vous pouvez utiliser plusieurs instances de qBittorrent ou mélanger qBittorrent, Deluge, Transmission, rTorrent, µTorrent Classic et BitTorrent Classic.</p>
+<p>TorrentLinker a aussi son propre client, sans autre programme à installer : voir <a href="/guide/fr/client-integre.html">Le client torrent intégré</a>.</p>
+<p>Ouvrez <strong>Paramètres → Connexions → Clients</strong> pour ajouter une connexion, modifier ses paramètres ou choisir le client par défaut. Donnez un nom court à chaque connexion, par exemple NAS ou Seedbox. Vous pouvez utiliser plusieurs instances de qBittorrent ou mélanger qBittorrent, Deluge, Transmission, rTorrent, µTorrent Classic et BitTorrent Classic.</p>
 <p><img src="/guide/images/clients.png" alt="Clients torrent nommés" /></p>
 <p>Votre connexion actuelle est conservée automatiquement. Chaque client possède ses propres identifiants, dossiers de téléchargement et correspondances de chemins. Ouvrez <strong>Modifier les paramètres</strong>, testez la connexion, puis configurez ses dossiers. Les dossiers de bibliothèque et le compte c411 sont communs à l'application.</p>
 <p>Les catégories sont présentées avec leurs sous-catégories en retrait. Dans la WebUI, le chemin complet reste visible après sélection pour distinguer les noms identiques. Une catégorie parente peut avoir son propre dossier, hérité par ses enfants sauf destination spécifique. Une correspondance de chemins vide se vérifie automatiquement avec un fichier temporaire et un torrent de test gardé à l'arrêt, tous deux supprimés ensuite. Ce test nécessite un montage accessible en écriture à TorrentLinker.</p>
@@ -11,14 +12,13 @@
 <p>Si un client refuse votre connexion, TorrentLinker cesse de s’y reconnecter automatiquement jusqu’à ce que vous modifiiez ses réglages ou appuyiez sur <strong>Tester</strong>. Cela évite un bannissement : qBittorrent bannit une IP après plusieurs échecs de connexion. Quand qBittorrent a banni l’adresse, le message le dit. Une clé d’API ne sert jamais à se connecter.</p>
 <h2 id="plans">Plans</h2>
 <p>Ouvrez <strong>Destinations du Plan…</strong>. Sélectionnez un seul client pour lui réserver le Plan, ou plusieurs pour une répartition automatique. Indiquez le budget de chaque client en Gio. La valeur zéro utilise l'espace disponible après votre marge de sécurité.</p>
-<p><img src="/guide/images/plan-clients.png" alt="Choix des destinations du Plan" /></p>
 <p>Vérifiez les colonnes Client et Dossier de téléchargement avant l'envoi. Un Plan réparti affecte chaque torrent à un seul client et partage le budget d'espace libre lorsque plusieurs clients utilisent le même disque monté. Le calcul utilise l'heuristique Zen existante et ne garantit pas une répartition mathématiquement optimale.</p>
 <p>Une destination indisponible produit un échec visible. TorrentLinker ne la remplace pas par un autre client. Terminez ou retirez les éléments de file, Plans et vérifications en attente avant de remplacer ou retirer leur connexion.</p>
 <h2 id="interface-web">Interface web</h2>
 <p>Utilisez le sélecteur en haut de la page. Les paramètres proposent <strong>Ajouter un client</strong>, <strong>Définir par défaut</strong> et <strong>Retirer ce client</strong>, avec un champ de nom dans le formulaire de connexion. La configuration des dossiers s'applique au client sélectionné.</p>
 <p><strong>Tous les clients</strong> affiche une vue commune. Sélectionnez un client précis pour modifier ses torrents ou démarrer sa file. Dans le planificateur, ouvrez <strong>Destinations du Plan</strong>, sélectionnez les clients et leurs budgets, puis examinez le résultat. Chaque ligne permet de choisir sa destination avant la mise en file. Changer cette destination utilise le dossier de téléchargement configuré pour le nouveau client.</p>
 <p>Le serveur doit accéder aux fichiers pour l'analyse, le reseed et la préparation d'uploads. Les téléchargements web nécessitent toujours un dossier monté et vérifié. Une seedbox accessible uniquement par son API permet la gestion des torrents.</p>
-<p><img src="/guide/images/web-clients.png" alt="Destinations du Plan dans l'interface web" /></p>
+<p><img src="/guide/images/plan.png" alt="Destinations du Plan dans l'interface web" /></p>
 <h2 id="fichiers-dune-seedbox-en-sftp-ftps-ou-ftp">Fichiers d'une seedbox en SFTP, FTPS ou FTP</h2>
 <p>Sans accès à ses fichiers, une seedbox permet la gestion des torrents, Zen et la recherche. Pour analyser, comparer, faire un reseed, utiliser le centre multimédia ou préparer un upload, montez le dossier de téléchargement de la seedbox sur cet ordinateur avec <a href="https://rclone.org/">rclone</a>, puis ajoutez une correspondance de chemins. TorrentLinker ne crée pas ce montage lui-même.</p>
 <p>Préférez SFTP, puis FTPS. Le FTP simple envoie votre mot de passe en clair. Lancez <code>rclone config</code> et créez un remote nommé <code>seedbox</code> : type <code>sftp</code>, ou type <code>ftp</code> avec TLS explicite pour FTPS. Saisissez l'hôte, l'utilisateur et le mot de passe fournis par l'hébergeur. Montez-le ensuite en lecture seule :</p>
@@ -50,6 +50,14 @@
 <tbody>
 <tr>
 <td>qBittorrent</td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Oui, vidéo unique et pièces vérifiées</td>
+</tr>
+<tr>
+<td>TorrentLinker (intégré)</td>
 <td>Oui</td>
 <td>Oui</td>
 <td>Oui</td>

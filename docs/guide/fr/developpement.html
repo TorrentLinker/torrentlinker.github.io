@@ -18,7 +18,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
 </code></pre>
 <h2 id="traductions">Traductions</h2>
 <p>Les textes de l’interface sont en anglais dans le code ; leur traduction française se trouve dans <code>src/torrentlinker/i18n/</code>. Après modification d’un texte :</p>
-<pre><code class="language-bash">.venv/bin/pyside6-lupdate $(find src/torrentlinker -name &quot;*.py&quot;) -ts src/torrentlinker/i18n/torrentlinker_fr.ts -no-obsolete
+<pre><code class="language-bash">.venv/bin/pyside6-lupdate $(find src/torrentlinker -name &quot;*.py&quot;) -ts src/torrentlinker/i18n/torrentlinker_fr.ts
 .venv/bin/pyside6-linguist src/torrentlinker/i18n/torrentlinker_fr.ts
 .venv/bin/pyside6-lrelease src/torrentlinker/i18n/torrentlinker_fr.ts -qm src/torrentlinker/i18n/torrentlinker_fr.qm
 </code></pre>
@@ -34,7 +34,13 @@ QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
 <p>Si la version change ce que les utilisateurs voient ou font, mettez à jour les guides de <code>docs/guide/en</code> et <code>docs/guide/fr</code>, ainsi que leurs captures d’écran. Vérifiez aussi le README et <code>CONTEXT.md</code>.</p>
 </li>
 <li>
+<p>Comparez la version de sing-box du <code>Dockerfile</code> avec ses <a href="https://github.com/SagerNet/sing-box/releases">versions publiées</a> et ses <a href="https://github.com/SagerNet/sing-box/security/advisories">avis de sécurité</a>. Pour la changer, mettez à jour ses deux empreintes, la version et les empreintes de <code>packaging/engine.py</code>, et <code>docs/third-party.md</code>, puis lancez <code>TL_SING_BOX=/chemin/vers/sing-box .venv/bin/pytest tests/test_network_tunnels.py</code>.</p>
+</li>
+<li>
 <p>Indiquez la version dans <code>pyproject.toml</code> et dans <code>TL_IMAGE_TAG</code> de <code>docs/guide/{en,fr}/web-docker.md</code>, puis rédigez <code>docs/releases/v&lt;version&gt;.md</code>.</p>
+</li>
+<li>
+<p>Vous pouvez essayer d’abord les applications Windows et macOS : <code>gh workflow run release.yml --ref main -f trial=true</code>. Rien n’est publié, et cela montre si une machine macOS est libre ; sinon, ajoutez <code>-f mac=macos-26</code>.</p>
 </li>
 <li>
 <p>Quand la CI est verte, validez « Release &lt;version&gt; », créez le tag <code>v&lt;version&gt;</code> et poussez-le.</p>

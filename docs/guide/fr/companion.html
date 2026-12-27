@@ -1,10 +1,59 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Extension navigateur · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Téléchargements</a></nav><main><h1 id="extension-navigateur">Extension navigateur</h1>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session c411 · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Téléchargements</a></nav><main><h1 id="session-c411">Session c411</h1>
 <p><a href="/guide/">Documentation</a> · <a href="/guide/en/companion.html">English</a></p>
-<p>L'extension facultative TorrentLinker relie un onglet c411 connecté à
-TorrentLinker. Elle prend en charge Chrome, Brave et Edge. Firefox n'est pas pris
-en charge. Gérez la connexion dans <strong>Paramètres → Extension</strong> sur le bureau,
-ou <strong>Réglages → Extension</strong> dans l'interface web. Les statistiques du compte
-restent dans <strong>Zen → Profil</strong>.</p>
+<p>Sur c411, certaines choses demandent un membre connecté, pas seulement la clé API : commentaires,
+votes, messages, demandes, notifications, résultats XXX et une partie de vos statistiques.
+TorrentLinker se connecte lui-même.</p>
+<h2 id="se-connecter-à-c411">Se connecter à c411</h2>
+<p><em>À partir de la bêta 54 : interface web sous Linux, où l'image Docker contient tout le nécessaire, et
+application de bureau.</em>
+TorrentLinker garde lui-même la session c411.</p>
+<ol>
+<li>Ouvrez <strong>Paramètres → Connexions → c411</strong> et cliquez sur <strong>Se connecter à c411</strong> dans la carte
+<strong>Compte c411</strong>.</li>
+<li>La page de c411 s'ouvre dans une fenêtre de TorrentLinker. Connectez-vous comme d'habitude :
+pseudo, mot de passe, case anti-robot, puis votre code 2FA si vous en avez un. Cela marche aussi
+depuis un téléphone.</li>
+<li>Patientez jusqu'à 40 secondes après la dernière étape : la fenêtre se ferme seule dès que c411
+accepte la session, et la carte indique jusqu'à quand elle dure.</li>
+</ol>
+<p>c411 termine chaque session au bout de 7 jours, même si elle sert. <strong>Me prévenir la veille de la
+fin</strong> vous le rappelle ; <strong>Renouveler</strong> permet de se reconnecter avant.</p>
+<p><strong>Enregistrer vos identifiants, comme dans tout navigateur.</strong> Une fois connecté, le navigateur de la
+fenêtre propose d'enregistrer votre mot de passe. Choisissez <strong>Enregistrer</strong> et la fenêtre se ferme ; la
+prochaine fois, le formulaire de c411 est déjà rempli, et il ne reste que la case anti-robot, le code 2FA
+et le bouton. <strong>Terminer</strong> finit sans enregistrer. La carte montre l'identifiant enregistré, et
+<strong>Oublier</strong> le supprime.</p>
+<p>La fenêtre est un Chromium ordinaire qui tourne sur votre serveur. C'est vous qui l'utilisez :
+TorrentLinker transmet votre souris et votre clavier et ne lit rien dans la page. Il garde la session, et
+vos identifiants si vous laissez le navigateur les enregistrer, chiffrés avec ses autres secrets ; votre
+code 2FA n'est jamais enregistré. Le profil du navigateur est supprimé à la fermeture. Le compte c411 doit être celui de la clé API. Les passkeys n'y fonctionnent pas :
+utilisez votre mot de passe.</p>
+<p>Dans un conteneur, Chromium ne peut pas utiliser son propre bac à sable. TorrentLinker le lance alors
+derrière un mur tenu par le noyau Linux (Landlock) : il ne peut lire ni les fichiers, ni les clés, ni
+la mémoire de TorrentLinker, et n'ouvre de connexions TCP que
+vers des sites HTTPS, ou vers votre proxy. Chromium affiche un
+avis <code>--no-sandbox</code> que vous pouvez fermer. Si le noyau est trop ancien pour ce mur (avant
+Linux 6.12), la fenêtre ne s'ouvre pas : gardez l'extension.</p>
+<p><strong>Dans l'application de bureau</strong>, c411 s'ouvre dans une fenêtre à côté de TorrentLinker : votre Chrome ou
+Chromium sous Linux, avec un profil vide à part, ou une fenêtre de TorrentLinker sous Windows et Mac ou si
+aucun des deux n'est installé. Cette dernière ne peut pas enregistrer votre mot de passe. Si c411 la
+refuse, gardez l'extension.</p>
+<p><strong>Télécharger les .torrent avec ma session c411</strong>, sur la même carte, est décrit
+<a href="#activer-les-t%C3%A9l%C3%A9chargements-par-session">plus bas</a>.</p>
+<h2 id="quitter-lextension">Quitter l'extension</h2>
+<p><em>À partir de la bêta 54.</em> Tant que vous n'êtes pas connecté, l'extension continue de
+fonctionner et l'onglet <strong>Compagnon</strong> reste. Une fois connecté, l'extension se met en attente, l'onglet
+disparaît et la carte <strong>Compte c411</strong> propose <strong>Retirer l'extension</strong> :</p>
+<ol>
+<li><strong>Dissocier</strong> dans TorrentLinker. Votre session c411 reste ouverte.</li>
+<li>Dans votre navigateur, faites un clic droit sur l'icône de l'extension et supprimez-la. Une
+extension à jour a aussi un bouton <strong>Supprimer l'extension</strong> sur sa propre page.</li>
+</ol>
+<p>Si vous vous déconnectez alors que l'extension est encore associée, elle reprend le relais.</p>
+<h2 id="lextension-navigateur">L'extension navigateur</h2>
+<p>L'extension TorrentLinker relie un onglet c411 connecté à TorrentLinker. Elle ne sert que là où
+la fenêtre de connexion ne peut pas s'ouvrir. Elle prend en charge Chrome, Brave et
+Edge, pas Firefox. Gérez-la dans <strong>Paramètres → Connexions → Compagnon</strong>.</p>
 <h2 id="ses-capacités">Ses capacités</h2>
 <table>
 <thead>
@@ -29,6 +78,10 @@ restent dans <strong>Zen → Profil</strong>.</p>
 <tr>
 <td>Lire les demandes c411, et proposer une release</td>
 <td>Lit les <a href="/guide/fr/upload.html#r%C3%A9pondre-%C3%A0-une-demande-c411">demandes c411</a> ouvertes avec votre session, en lecture seule, pour <strong>Upload → Demandes c411</strong>. Elle n’envoie une proposition à une demande que si vous la confirmez dans TorrentLinker, pour un torrent que vous avez publié sur c411.</td>
+</tr>
+<tr>
+<td>Lire les retraits et remplacements c411</td>
+<td>Lit uniquement vos notifications sur les <a href="/guide/fr/torrents.html#torrents-retir%C3%A9s-ou-remplac%C3%A9s-sur-c411">torrents retirés ou remplacés</a>, les plus récentes d’abord, jusqu’à la dernière déjà transmise à TorrentLinker. Elle ne marque jamais une notification comme lue.</td>
 </tr>
 <tr>
 <td>Récupérer les fichiers <code>.torrent</code> avec la session navigateur</td>
@@ -89,26 +142,27 @@ n'envoie aucun cookie et ne peut pas passer cette connexion. Faites contourner
 ses cinq chemins, comme décrit dans
 <a href="/guide/fr/web-docker.html#connexion-par-un-reverse-proxy">Connexion par un reverse proxy</a>.</p>
 <h2 id="activer-les-téléchargements-par-session">Activer les téléchargements par session</h2>
-<p>Après la connexion, cochez <strong>Télécharger les .torrent avec ma session c411</strong> dans
-les paramètres de l'extension. L'option est désactivée par défaut et conservée
-après un redémarrage tant que la connexion reste valide.</p>
-<p>Pour les <code>.torrent</code> absents du cache, TorrentLinker demande alors au navigateur
-de les récupérer avec la session c411 au lieu de la clé API. Les envois de la
+<p>Une fois connecté, cochez <strong>Télécharger les .torrent avec ma session c411</strong> dans
+<strong>Paramètres → Connexions → c411</strong> (avec l'extension : <strong>Connexions → Compagnon</strong>). L'option est
+désactivée par défaut et conservée après un redémarrage.</p>
+<p>Pour les <code>.torrent</code> absents du cache, TorrentLinker les
+récupère alors avec la session c411 au lieu de la clé API. Les envois de la
 file et du Plan peuvent demander jusqu'à 100 fichiers à l'avance, avec quatre
-requêtes navigateur simultanées par défaut. TorrentLinker n'ajoute pas de quota
+requêtes simultanées par défaut. TorrentLinker n'ajoute pas de quota
 propre, mais les autorisations et limites de c411 s'appliquent toujours. Cela ne
 garantit ni des téléchargements illimités ni un débit précis.</p>
 <ul>
 <li>Un refus de session, notamment HTTP 401 ou 403, arrête l'envoi. Vérifiez le
-compte connecté puis reconnectez l'extension. TorrentLinker ne bascule pas sur
+compte puis reconnectez-vous. TorrentLinker ne bascule pas sur
 la clé API.</li>
 <li>HTTP 429 fait respecter l'attente demandée par c411. Les paramètres affichent
-le délai restant ; reconnecter l'extension ne l'annule pas.</li>
+le délai restant ; se reconnecter ne l'annule pas.</li>
 <li>Un torrent introuvable ou un délai dépassé sur un fichier est signalé pour cet
 élément. Un onglet fermé, déconnecté ou bloqué peut empêcher le lot de se terminer.</li>
 </ul>
 <p>Décochez l'option pour utiliser la clé API lors des prochaines demandes de
-<code>.torrent</code> absents du cache. Déconnecter l'extension désactive aussi l'option.</p>
+<code>.torrent</code> absents du cache. Se déconnecter de c411, ou
+déconnecter l'extension quand elle fait ce travail, les arrête aussi.</p>
 <h2 id="données-échangées-et-conservées">Données échangées et conservées</h2>
 <p>La synchronisation du profil transmet uniquement les statistiques du compte,
 sans titres de torrents, hashes ni listes de fichiers. Les téléchargements par
@@ -181,5 +235,5 @@ anciennes statistiques restent visibles avec leur date de synchronisation. Aprè
 cinq minutes, elles sont signalées comme en attente d'une mise à jour navigateur.
 La synchronisation du profil reprend lorsque l'onglet du bon compte est disponible
 et que l'extension n'est pas en pause. Une session de téléchargement refusée peut
-encore demander une reconnexion avant un nouvel envoi.</p>
+encore demander une reconnexion avant un nouvel envoi. <em>À partir de la version qui suit la bêta 52</em>, TorrentLinker retente la session cinq minutes après un refus : se reconnecter dans l'onglet c411 suffit.</p>
 </main></body></html>

@@ -1,0 +1,61 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le client torrent intégré · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Téléchargements</a></nav><main><h1 id="le-client-torrent-intégré">Le client torrent intégré</h1>
+<p><em>À partir de la bêta 54</em>, TorrentLinker peut télécharger et partager lui-même, sans qBittorrent ni autre programme. Vous pouvez l’utiliser seul ou à côté de vos autres clients.</p>
+<p>Il est inclus dans l’image Docker et dans les applications Windows, Linux et macOS. Sur Mac, il demande macOS 15 ou plus récent.</p>
+<h2 id="lajouter">L’ajouter</h2>
+<ol>
+<li>Ouvrez <strong>Paramètres → Connexions → Clients</strong> et choisissez <strong>Ajouter un client</strong>.</li>
+<li>Dans <strong>Type de client</strong>, prenez <strong>TorrentLinker (intégré)</strong>. Il n’y a ni adresse ni mot de passe à saisir.</li>
+<li>Vérifiez les dossiers, puis enregistrez.</li>
+</ol>
+<p><img src="/guide/images/client-integre.png" alt="Réglages du client intégré" /></p>
+<ul>
+<li><strong>Utiliser mes dossiers de téléchargement</strong> envoie chaque torrent dans le dossier de sa catégorie, ou dans le dossier par défaut. Décochez-le pour tout envoyer dans un seul dossier.</li>
+<li><strong>Ajouter les torrents à l’arrêt</strong> vous laisse les démarrer vous-même.</li>
+<li>Les autres options sont repliées en dessous : fichiers, connexions, vitesse, file d’attente, limites de partage, confidentialité. Chaque groupe indique son réglage actuel. <strong>Avancé</strong> a un champ de recherche.</li>
+</ul>
+<p>Les trackers voient le nom <strong>TorrentLinker</strong>. Certains trackers privés n’acceptent que certains clients : vérifiez leurs règles d’abord.</p>
+<h2 id="ouvrir-le-port">Ouvrir le port</h2>
+<p>Les autres membres se connectent à vous par le <strong>Port</strong> du client. Fermé, vous partagez moins. Il est tiré au hasard à l’installation, et vous pouvez le changer.</p>
+<ul>
+<li>
+<p><strong>À la maison</strong>, ouvrez ce port sur votre box, en TCP et en UDP, vers cet ordinateur. L’option <strong>Ouvrir le port sur la box automatiquement</strong>, dans <strong>Connexions</strong>, le fait si la box l’accepte.</p>
+</li>
+<li>
+<p><strong>Avec Docker</strong>, publiez aussi le port, en TCP et en UDP. Remplacez 54321 par le vôtre :</p>
+<pre><code class="language-yaml">ports:
+  - &quot;54321:54321/tcp&quot;
+  - &quot;54321:54321/udp&quot;
+</code></pre>
+</li>
+</ul>
+<p><strong>Tester le port</strong> vérifie qu’il est libre sur cette machine. TorrentLinker n’interroge aucun service extérieur : il affiche que le port est ouvert quand un premier membre s’y est connecté.</p>
+<h2 id="avec-un-vpn-ou-un-proxy">Avec un VPN ou un proxy</h2>
+<p>Dans <strong>Paramètres → Connexions → Réseau et VPN</strong>, la ligne <strong>Torrents du client intégré</strong> choisit la connexion que prennent les torrents. Il faut un VPN ou un proxy SOCKS ; avec une connexion d’un autre type, les torrents s’arrêtent. Si la connexion tombe, ils attendent son retour et ne passent jamais par votre adresse habituelle.</p>
+<p>Personne ne peut alors se connecter à vous : TorrentLinker se connecte aux autres, et vous partagez moins. Voir <a href="/guide/fr/demarrage.html#vpn-et-proxys">VPN et proxys</a>.</p>
+<h2 id="y-passer-vos-torrents">Y passer vos torrents</h2>
+<p>Vos fichiers restent où ils sont. Catégorie, tags, ratio et temps de partage sont gardés.</p>
+<ol>
+<li>Dans <strong>Torrents</strong>, cochez les torrents d’un autre client, ou <strong>Tout</strong>, puis choisissez <strong>Transférer…</strong>.</li>
+<li>Choisissez la vérification. <strong>Rapide</strong> contrôle les noms, les tailles et quelques morceaux ; le reste est vérifié avant d’être envoyé. <strong>Complète</strong> relit tous les fichiers.</li>
+<li>Choisissez <strong>Passer</strong>. Vous pouvez fermer la fenêtre : le passage continue, et reprend si TorrentLinker redémarre.</li>
+</ol>
+<p><img src="/guide/images/passer-torrents.png" alt="Passer des torrents au client intégré" /></p>
+<p>Les torrents passent un par un. L’ancien client n’oublie un torrent qu’une fois TorrentLinker prêt à le partager, et jamais avec ses fichiers. Si une étape échoue, le torrent reste dans l’ancien client et y reprend.</p>
+<p>Certains restent où ils sont, et la fenêtre dit pourquoi : téléchargement incomplet, fichiers que TorrentLinker ne trouve pas, ou <code>.torrent</code> manquant. Seul qBittorrent donne ses fichiers <code>.torrent</code> ; depuis un autre client, seuls passent les torrents dont TorrentLinker a gardé le <code>.torrent</code>.</p>
+<p>Commencez par quelques torrents et vérifiez que votre tracker les voit en partage avant de passer les autres.</p>
+<p>Pour envoyer les nouveaux téléchargements au client intégré, choisissez <strong>Définir par défaut</strong> dans <strong>Paramètres → Connexions → Clients</strong>. Médias garde sa bibliothèque et votre progression. Un abonnement RSS réglé sur un autre client continue de l’utiliser.</p>
+<h2 id="fermer-la-fenêtre-sans-arrêter-le-partage">Fermer la fenêtre sans arrêter le partage</h2>
+<p>Cette partie concerne l’application de bureau. Quand des torrents sont actifs, fermer la fenêtre demande quoi faire : <strong>Continuer à partager</strong> ou <strong>Quitter</strong>. Ouvrir TorrentLinker à nouveau ramène la fenêtre.</p>
+<p>Là où le système l’affiche, une icône près de l’horloge donne les vitesses et permet de tout suspendre, de passer en vitesse réduite ou de quitter. GNOME ne l’affiche pas sans extension.</p>
+<p>Les réglages du client proposent aussi <strong>Quand je ferme la fenêtre</strong> et <strong>Démarrer avec l’ordinateur</strong>, qui reprend le partage sans ouvrir la fenêtre.</p>
+<h2 id="bon-à-savoir">Bon à savoir</h2>
+<ul>
+<li><strong>Fichiers introuvables.</strong> Si un disque n’est pas branché, ses torrents restent à l’arrêt et rien n’est téléchargé à nouveau. Rebranchez-le, puis reprenez-les.</li>
+<li><strong>Fichier abîmé.</strong> Un morceau qui ne correspond plus n’est jamais envoyé. Le torrent s’arrête et TorrentLinker vous prévient ; le reprendre télécharge ce morceau.</li>
+<li><strong>Trackers privés.</strong> Leurs torrents n’utilisent ni DHT, ni PeX, ni la recherche sur le réseau local.</li>
+<li><strong>Limites de partage.</strong> Il n’y en a aucune par défaut. Si vous en réglez une, restez au-dessus de la durée demandée par vos trackers.</li>
+<li><strong>Supprimer le client</strong> n’est possible qu’une fois sa liste vide : plus rien ne partagerait ses torrents.</li>
+<li><strong>Arrêt.</strong> Laissez-lui le temps d’enregistrer sa liste. Avec Docker, gardez <code>stop_grace_period: 1m</code>, déjà présent dans le fichier Compose fourni.</li>
+<li><strong>Retour à une version plus ancienne.</strong> Une version antérieure à la bêta 54 ne peut pas lire les réglages qui contiennent ce client. Sauvegardez-les avant de mettre à jour ; voir <a href="/guide/fr/donnees.html">Données et dépannage</a>.</li>
+</ul>
+</main></body></html>

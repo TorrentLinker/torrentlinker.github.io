@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The built-in Torrent Client · TorrentLinker</title><link rel="stylesheet" href="/site.css"></head><body><nav><a href="/">TorrentLinker</a><a href="/guide/">Guides</a><a href="/downloads/">Downloads</a></nav><main><h1 id="the-built-in-torrent-client">The built-in Torrent Client</h1>
+<p><em>From beta.54</em>, TorrentLinker can download and share by itself, without qBittorrent or another program. Use it alone or beside your other clients.</p>
+<p>It is included in the Docker image and in the Windows, Linux and macOS apps. On a Mac, it needs macOS 15 or later.</p>
+<h2 id="add-it">Add it</h2>
+<ol>
+<li>Open <strong>Settings → Connections → Clients</strong> and choose <strong>Add client</strong>.</li>
+<li>Under <strong>Client type</strong>, pick <strong>TorrentLinker (built in)</strong>. There is no address or password to enter.</li>
+<li>Check the folders, then save.</li>
+</ol>
+<p><img src="/guide/images/en/built-in-client.png" alt="Settings of the built-in client" /></p>
+<ul>
+<li><strong>Use my download folders</strong> sends each torrent to the folder of its category, or to the default folder. Untick it to send everything to a single folder.</li>
+<li><strong>Add torrents stopped</strong> lets you start them yourself.</li>
+<li>The other options are folded below: files, connections, speed, queue, seeding limits, privacy. Each group shows what it is set to. <strong>Advanced</strong> has a search box.</li>
+</ul>
+<p>Trackers see the name <strong>TorrentLinker</strong>. Some private trackers only accept certain clients: check their rules first.</p>
+<h2 id="open-the-port">Open the port</h2>
+<p>Other members connect to you through the client's <strong>Port</strong>. While it is closed, you share less. It is picked at random when the client is set up, and you can change it.</p>
+<ul>
+<li>
+<p><strong>At home</strong>, open this port on your router, for TCP and UDP, towards this computer. <strong>Open the port on the router by itself</strong>, under <strong>Connections</strong>, does it if the router allows it.</p>
+</li>
+<li>
+<p><strong>With Docker</strong>, publish the port too, for TCP and UDP. Replace 54321 with yours:</p>
+<pre><code class="language-yaml">ports:
+  - &quot;54321:54321/tcp&quot;
+  - &quot;54321:54321/udp&quot;
+</code></pre>
+</li>
+</ul>
+<p><strong>Test the port</strong> checks that it is free on this machine. TorrentLinker asks no outside service: it says the port is open once a first member has connected through it.</p>
+<h2 id="with-a-vpn-or-a-proxy">With a VPN or a proxy</h2>
+<p>Under <strong>Settings → Connections → Network and VPN</strong>, the line <strong>Torrents of the built-in client</strong> chooses the connection torrents take. It has to be a VPN or a SOCKS proxy; with any other kind, torrents stop. If the connection drops, they wait for it and never go out through your normal address.</p>
+<p>Nobody can connect to you then: TorrentLinker connects to the others, and you share less. See <a href="/guide/en/getting-started.html#vpn-and-proxies">VPN and proxies</a>.</p>
+<h2 id="move-your-torrents-to-it">Move your torrents to it</h2>
+<p>Your files stay where they are. Category, tags, ratio and seeding time are kept.</p>
+<ol>
+<li>In <strong>Torrents</strong>, tick torrents of another client, or <strong>All</strong>, then choose <strong>Transfer…</strong>.</li>
+<li>Choose the check. <strong>Quick</strong> looks at names, sizes and a few pieces; the rest is checked before it is sent. <strong>Full</strong> reads every file.</li>
+<li>Choose <strong>Move</strong>. You can close the window: the move goes on, and resumes if TorrentLinker restarts.</li>
+</ol>
+<p><img src="/guide/images/en/move-torrents.png" alt="Moving torrents to the built-in client" /></p>
+<p>Torrents move one by one. The old client forgets a torrent only once TorrentLinker is ready to share it, and never with its files. If a step fails, the torrent stays in the old client and resumes there.</p>
+<p>Some stay where they are, and the window says why: an incomplete download, files TorrentLinker cannot find, or a missing <code>.torrent</code> file. Only qBittorrent gives its <code>.torrent</code> files; from another client, only the torrents whose <code>.torrent</code> TorrentLinker kept can move.</p>
+<p>Start with a few torrents, and check that your tracker sees them seeding before you move the rest.</p>
+<p>To send new downloads to the built-in client, choose <strong>Make default</strong> in <strong>Settings → Connections → Clients</strong>. Media keeps its library and your progress. An RSS subscription set to another client goes on using it.</p>
+<h2 id="close-the-window-and-keep-sharing">Close the window and keep sharing</h2>
+<p>This part is about the desktop app. While torrents are active, closing the window asks what to do: <strong>Keep sharing</strong> or <strong>Quit</strong>. Opening TorrentLinker again brings the window back.</p>
+<p>Where your system shows it, an icon near the clock gives the speeds and lets you suspend everything, reduce the speed or quit. GNOME does not show it without an extension.</p>
+<p>The client's settings also have <strong>When I close the window</strong> and <strong>Start with the computer</strong>, which goes on sharing without opening the window.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li><strong>Missing files.</strong> If a disk is not connected, its torrents stay stopped and nothing is downloaded again. Connect it, then resume them.</li>
+<li><strong>Damaged file.</strong> A piece that no longer matches is never sent. The torrent stops and TorrentLinker tells you; resuming it downloads that piece.</li>
+<li><strong>Private trackers.</strong> Their torrents never use DHT, PeX or the search on the home network.</li>
+<li><strong>Seeding limits.</strong> There are none by default. If you set one, stay above the time your trackers ask for.</li>
+<li><strong>Remove client</strong> only works once its list is empty: nothing else would share its torrents.</li>
+<li><strong>Stopping.</strong> Give it time to save its list. With Docker, keep <code>stop_grace_period: 1m</code>, already in the Compose file we provide.</li>
+<li><strong>Going back to an older version.</strong> A version before beta.54 cannot read settings that contain this client. Back them up before updating; see <a href="/guide/en/data.html">Data and troubleshooting</a>.</li>
+</ul>
+</main></body></html>
